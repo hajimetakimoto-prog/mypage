@@ -89,6 +89,18 @@ nav svg{width:30px;height:26px;padding:1px 3px}
 .wx .chips2 b{font-size:14px}
 .lv0{color:#2E8B57}.lv1{color:#B08900}.lv2{color:#D2691E}.lv3{color:#C0392B}
 .wx .alert{margin-top:8px;background:#FFF1D6;color:#8A5A00;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600}
+.score{display:flex;align-items:center;gap:14px}
+.score .big{width:86px;height:86px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.score .big b{font-size:32px;line-height:1}.score .big small{font-size:12px}
+.radar{width:100%;max-width:320px;display:block;margin:6px auto 0}
+.pi{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 0;border-top:1px dashed var(--line)}
+.pi .mk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+.mk.ok{background:#E3F4E6;color:#2E8B57}.mk.mid{background:#FFF4D6;color:#B08900}.mk.ng{background:#FDE3DC;color:#C0392B}
+.diff{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px}
+.diff.up{background:#E3F4E6;color:#2E8B57}.diff.dn{background:#FDE3DC;color:#C0392B}
+.bc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bc div{background:var(--paper);border-radius:12px;padding:8px 10px}
+.bc small{display:block;color:var(--sub);font-size:12px}.bc b{font-size:20px}.bc em{font-style:normal;font-size:12px;color:var(--sub)}
 .hidden{display:none!important}
 a{color:var(--ac)}
 </style>
@@ -299,10 +311,11 @@ function viewRec(kind = '痛み') {
 /* ---------- カード・検査結果 ---------- */
 async function viewCards() {
   shell('<p class="muted">読み込んでいます…</p>', 'cards');
-  let cs, ds; try { [cs, ds] = await Promise.all([api('cards'), api('docs')]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  let cs, ds, ms; try { [cs, ds, ms] = await Promise.all([api('cards'), api('docs'), api('measures').catch(() => ({ posture: [], body: [] }))]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
   shell(`<section class="card"><h2>おうちでのセルフケア</h2><p class="muted" style="margin:0 0 6px">院でお渡ししたカードです。押すと大きく見られます。</p>
     <div class="cardlist">${cs.length ? cs.map((c, i) => `<button data-i="${i}">${ic('card', '#2F4F6F')}<span class="n">${esc(c.title)}${c.dose ? `<br><span class="dose">${esc(c.dose)}</span>` : ''}<small>${esc(c.date.replace(/-/g, '/'))} にお渡し</small></span>›</button>`).join('') : '<p class="muted">まだカードはありません。</p>'}</div></section>
-    <section class="card"><h2>検査の結果</h2><p class="muted" style="margin:0 0 6px">コンディショニングドック・姿勢測定・体組成測定の結果です。</p>
+    ${postureCard(ms.posture)}${bodyCard(ms.body)}
+    <section class="card"><h2>検査の結果（レポート）</h2><p class="muted" style="margin:0 0 6px">コンディショニングドック・姿勢測定・体組成測定の結果です。</p>
     <div class="cardlist">${ds.length ? ds.map((d, i) => `<button data-d="${i}">${ic('doc', '#2F4F6F')}<span class="n">${esc(d.kind)}<small>${esc(d.date.replace(/-/g, '/'))} の測定</small></span>›</button>`).join('') : '<p class="muted">まだ結果はありません。</p>'}</div></section>`, 'cards');
   $$('[data-i]').forEach(b => b.onclick = async () => {
     const c = cs[+b.dataset.i];
@@ -318,6 +331,47 @@ async function viewCards() {
     try { const r = await api('docPdf', { id: d.id }); await showPdf(r.data, $('#pdf')); }
     catch (e) { $('#pdf').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   });
+}
+const MK = { '○': 'ok', '△': 'mid', '×': 'ng' };
+function radarSvg(regs, prev) {
+  const n = regs.length, R = 100, cx = 160, cy = 130, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = R * Math.max(0, Math.min(100, v || 0)) / 100; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const ring = f => regs.map((_, i) => pt(i, f).map(x => x.toFixed(1)).join(',')).join(' ');
+  const poly = vals => vals.map((v, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
+  const pv = prev ? regs.map(([l]) => (prev.find(x => x[0] === l) || [])[1]) : null;
+  return `<svg class="radar" viewBox="0 0 320 270" role="img" aria-label="部位ごとの点数">${[25, 50, 75, 100].map(f => `<polygon points="${ring(f)}" fill="none" stroke="#EDE4D8"/>`).join('')}
+    ${regs.map((_, i) => { const [x, y] = pt(i, 100); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#EDE4D8"/>`; }).join('')}
+    ${pv ? `<polygon points="${poly(pv)}" fill="none" stroke="#C9A27A" stroke-dasharray="4 3" stroke-width="1.5"/>` : ''}
+    <polygon points="${poly(regs.map(x => x[1]))}" fill="rgba(46,125,140,.2)" stroke="#2E7D8C" stroke-width="2.5"/>
+    ${regs.map(([l, v], i) => { const [x, y] = pt(i, 122); return `<text x="${x}" y="${y}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#2A2622">${esc(l)}</text><text x="${x}" y="${y + 14}" font-size="11" text-anchor="middle" fill="${v >= 80 ? '#2E8B57' : v >= 60 ? '#B08900' : '#C0392B'}" font-weight="700">${v}</text>`; }).join('')}</svg>`;
+}
+function postureCard(ps) {
+  if (!ps || !ps.length) return '';
+  const last = ps[ps.length - 1], prev = ps[ps.length - 2];
+  const col = last.total >= 80 ? '#3BA39C' : last.total >= 60 ? '#E0A030' : '#E07A5F';
+  const pi = prev ? Object.fromEntries((prev.items || []).map(i => [i.name, i])) : {};
+  const d = prev && last.total != null && prev.total != null ? last.total - prev.total : null;
+  return `<section class="card"><h2><span class="dot" style="background:var(--c2)"></span>姿勢の結果</h2>
+    <div class="score"><div class="big" style="background:${col}"><b>${last.total ?? '－'}</b><small>点</small></div>
+      <div><div style="font-weight:700">${jdate(last.date)} の測定</div>${prev ? `<div class="muted">前回 ${prev.total}点（${prev.date.slice(5).replace('-', '/')}）${d ? `<span class="diff ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${d}</span>` : ''}</div>` : '<div class="muted">次の測定から、前回と比べられます</div>'}</div></div>
+    ${last.regions && last.regions.length >= 3 ? radarSvg(last.regions, prev && prev.regions) : ''}
+    ${prev ? '<p class="muted" style="text-align:center;margin:0">青＝今回　点線＝前回</p>' : ''}
+    <div style="margin-top:8px">${(last.items || []).map(i => `<div class="pi"><span class="mk ${MK[i.mark] || 'mid'}">${esc(i.mark || '－')}</span><div><b style="font-size:15px">${esc(i.name)}</b>
+      <div>${esc(i.value)}</div>${i.comment ? `<div class="muted">${esc(i.comment)}</div>` : ''}${pi[i.name] && pi[i.name].mark !== i.mark ? `<div class="muted">前回 ${esc(pi[i.name].mark)}</div>` : ''}</div></div>`).join('')}</div></section>`;
+}
+const BC_SHOW = [['weight', '体重', 'kg'], ['fat_pct', '体脂肪率', '%'], ['muscle', '筋肉量', 'kg'], ['body_age', '体内年齢', '才'], ['bmi', 'BMI', ''], ['visceral', '内臓脂肪', ''], ['quality', '筋質点数', '点'], ['bmr', '基礎代謝', 'kcal']];
+function spark(vals) {
+  const v = vals.filter(x => x != null); if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), W = 110, H = 26, sp = mx - mn || 1;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true"><polyline fill="none" stroke="#2E7D8C" stroke-width="2" points="${vals.map((x, i) => x == null ? null : (i * W / (vals.length - 1)).toFixed(1) + ',' + (H - 3 - (x - mn) / sp * (H - 6)).toFixed(1)).filter(Boolean).join(' ')}"/></svg>`;
+}
+function bodyCard(bs) {
+  if (!bs || !bs.length) return '';
+  const last = bs[bs.length - 1], prev = bs[bs.length - 2];
+  return `<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>体組成</h2>
+    <p class="muted" style="margin:0 0 8px">${jdate(last.date)} の測定${bs.length > 1 ? `・全${bs.length}回` : ''}</p>
+    <div class="bc">${BC_SHOW.filter(([k]) => last.values[k] != null).map(([k, l, u]) => { const dv = prev && prev.values[k] != null ? Math.round((last.values[k] - prev.values[k]) * 10) / 10 : null;
+      return `<div><small>${l}</small><b>${last.values[k]}</b> <em>${u}</em>${dv ? `<span class="diff ${k === 'muscle' || k === 'quality' ? (dv > 0 ? 'up' : 'dn') : (dv < 0 ? 'up' : 'dn')}">${dv > 0 ? '+' : ''}${dv}</span>` : ''}
+        ${last.judge && last.judge[k] ? `<em style="display:block">${esc(last.judge[k])}</em>` : ''}${bs.length > 1 ? spark(bs.map(x => x.values[k] ?? null)) : ''}</div>`; }).join('')}</div></section>`;
 }
 async function showPdf(b64, box) {
   if (!window.pdfjsLib) await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = () => ng(new Error('表示の準備ができませんでした')); document.head.appendChild(s); });
@@ -387,6 +441,11 @@ async function mockApi(op, b) {
   if (op === 'addLog') { MOCKDB.logs.unshift({ id: 'x', date: b.date, kind: b.kind, pain: b.pain, areas: (b.areas || []).join('・'), text: [(b.events || []).join('・'), b.text].filter(Boolean).join('　'), sleep: b.sleep, meal: b.meal }); return { id: 'x' }; }
   if (op === 'cards') return [{ code: 'LUM-TRN-01', title: 'ドローイン', date: '2026-11-18', dose: '10秒×10回', how: 'お腹をへこませたまま呼吸を続ける' }, { code: 'HIP-STR-02', title: 'お尻のストレッチ', date: '2026-11-18', dose: '左右 各30秒×2' }, { code: 'THO-MOB-01', title: '胸を開くストレッチ', date: '2026-11-04' }];
   if (op === 'docs') return [{ id: 'd1', kind: '姿勢測定', date: '2026-11-20' }, { id: 'd2', kind: 'コンディショニングドック', date: '2026-10-02' }];
+  if (op === 'measures') return { posture: [
+      { date: '2026-10-02', total: 74, regions: [['頭・首', 90], ['背中', 80], ['腰', 43], ['骨盤', 100], ['左右のバランス', 70], ['膝', 54]], items: [{ name: '腰の反り（腰椎前弯）', value: '11°', mark: '×', comment: '腰の反りが少なめです' }] },
+      { date: '2026-11-20', total: 83, regions: [['頭・首', 100], ['背中', 100], ['腰', 60], ['骨盤', 100], ['左右のバランス', 99], ['膝', 54]], items: [
+        { name: '頭の位置（CVA）', value: '58〜59°', mark: '○', comment: '頭が体の真上に近い位置にあります' }, { name: '腰の反り（腰椎前弯）', value: '18°', mark: '△', comment: '腰の反りがやや少なめです' }, { name: '肩の高さの左右差', value: '右が0.5〜1.1cm低い', mark: '△', comment: '右肩が低めです' }] }],
+    body: [{ date: '2026-10-02', values: { weight: 54.8, fat_pct: 22.1, muscle: 39.6, body_age: 59, bmi: 22.8 } }, { date: '2026-11-20', values: { weight: 53.6, fat_pct: 20.6, muscle: 40.0, body_age: 57, bmi: 22.3 }, judge: { fat_pct: 'やせ', muscle: '多い' } }] };
   if (op === 'docPdf') throw new Error('（見本では結果のPDFは出ません）');
   if (op === 'cardImg') throw new Error('（見本ではカードの画像は出ません）');
   if (op === 'unlink') { MOCKDB.linked = false; return { ok: true }; }
