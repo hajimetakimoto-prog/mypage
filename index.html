@@ -236,8 +236,8 @@ async function viewHome() {
   const n = h.next;
   shell(`${wxCard(w)}<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>次回のご来院</h2>
       ${n && !n.none ? `<div class="next"><div class="d"><small>${+n.date.slice(5, 7)}月</small><b>${+n.date.slice(8)}</b></div>
-        <div><b style="font-size:17px">${jdate(n.date)} ${hm(n.start)}〜</b><div class="muted">${esc(n.menu)}</div></div></div>`
-      : `<p style="margin:0" class="muted">${n ? 'いまはご予約がありません。' : '予約の情報を読み込めませんでした。'}</p>`}
+        <div><b style="font-size:17px">${jdate(n.date)} ${hm(n.start)}〜</b><div class="muted">${esc(n.menu)}</div>${n.status === '仮予約' ? '<span class="tag p">仮予約</span><span class="muted">院で確認後に確定します</span>' : ''}</div></div>`
+      : `<p style="margin:0" class="muted">いまはご予約がありません。</p>`}
       <div style="margin-top:12px;font-size:14px;font-weight:600">予約の変更・ご相談</div>
       <div class="ask"><a href="tel:0595446776">${ic('tel')}電話する</a><button id="talk">${ic('talk')}LINEで送る</button></div>
       <p class="muted" style="margin:6px 0 0;font-size:12px">「LINEで送る」を押すとトーク画面に移ります。マイページへは、トーク画面の下のメニュー「マイページ」から戻れます。</p></section>
