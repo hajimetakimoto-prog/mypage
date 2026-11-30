@@ -44,6 +44,7 @@ textarea{min-height:96px;resize:vertical}
 .tag.p{background:var(--warnbg);color:var(--warn)}
 .cardlist button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;border-top:1px solid var(--line);padding:12px 0;text-align:left}
 .cardlist button:first-child{border-top:0}
+.cardlist svg{width:28px;height:28px;flex:none}
 .cardlist .n{flex:1}.cardlist .n small{display:block;color:var(--sub);font-size:12px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--sub)}
@@ -55,6 +56,11 @@ nav svg{width:24px;height:24px}
 .consent ul{margin:4px 0 0;padding-left:18px}
 .code{letter-spacing:.5em;text-align:center;font-size:24px!important;font-weight:700}
 .viewer img{width:100%;border-radius:10px;display:block}
+.viewer canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:10px;background:#fff}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ask a,.ask button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ac);border-radius:10px;background:#fff;color:var(--ac);font-weight:700;font-size:15px;padding:10px 6px;text-decoration:none;min-height:46px}
+.ask svg{width:20px;height:20px}
+.dose{display:inline-block;font-size:13px;background:var(--ac2);color:var(--ac);border-radius:6px;padding:1px 8px;margin-top:2px}
 .hidden{display:none!important}
 a{color:var(--ac)}
 </style>
@@ -81,6 +87,8 @@ const ICON = {
   pain: '<circle cx="12" cy="12" r="9"/><path d="M8 15c1.2-1.3 2.5-2 4-2s2.8.7 4 2M9 9.5h.01M15 9.5h.01"/>',
   cold: '<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
   talk: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
+  tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
 };
 const ic = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -104,7 +112,7 @@ function shell(inner, tab) {
   TAB = tab || TAB;
   $('#app').innerHTML = `<header><span class="mark" aria-hidden="true">一</span><div class="t"><b>一鍼灸院 マイページ</b><span>${esc(ME?.name ? ME.name + ' 様' : '')}</span></div></header>
     <main>${inner}</main>
-    ${ME?.linked ? `<nav>${[['home', 'ホーム', 'home'], ['rec', '記録する', 'pen'], ['cards', 'カード', 'card'], ['hist', 'これまで', 'list']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</nav>` : ''}`;
+    ${ME?.linked ? `<nav>${[['home', 'ホーム', 'home'], ['rec', '記録する', 'pen'], ['cards', 'カード・結果', 'card'], ['hist', 'これまで', 'list']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</nav>` : ''}`;
   $$('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
 }
 function go(t) { ({ home: viewHome, rec: viewRec, cards: viewCards, hist: viewHist })[t](); }
@@ -139,14 +147,16 @@ async function viewHome() {
       ${n && !n.none ? `<div class="next"><div class="d"><small>${+n.date.slice(5, 7)}月</small><b>${+n.date.slice(8)}</b></div>
         <div><b style="font-size:17px">${jdate(n.date)} ${hm(n.start)}〜</b><div class="muted">${esc(n.menu)}</div></div></div>`
       : `<p style="margin:0" class="muted">${n ? 'いまはご予約がありません。' : '予約の情報を読み込めませんでした。'}</p>`}
-      <a href="#" id="tel" style="display:inline-block;margin-top:10px;font-size:14px">予約の変更・お問い合わせ（LINEのトークへ）</a></section>
+      <div style="margin-top:12px;font-size:14px;font-weight:600">予約の変更・ご相談</div>
+      <div class="ask"><a href="tel:0595446776">${ic('tel')}電話する</a><button id="talk">${ic('talk')}LINEで送る</button></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">「LINEで送る」を押すとトーク画面に移ります。マイページへは、トーク画面の下のメニュー「マイページ」から戻れます。</p></section>
     <section><div class="big">
       <button data-rec="痛み">${ic('pain', '#9A4A12')}痛みを記録</button>
       <button data-rec="体調">${ic('cold', '#2F4F6F')}体調のできごと</button>
       <button data-rec="伝えたいこと">${ic('talk', '#2F4F6F')}伝えたいこと</button></div></section>
     <section class="card"><h2>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>`, 'home');
   $$('[data-rec]').forEach(b => b.onclick = () => viewRec(b.dataset.rec));
-  $('#tel').onclick = e => { e.preventDefault(); if (!MOCK && liff.isInClient()) liff.closeWindow(); };
+  $('#talk').onclick = () => { if (MOCK) return toast('（見本ではトークに移りません）'); if (liff.isInClient()) liff.closeWindow(); else location.href = 'https://line.me/R/ti/p/@xat.0000194707.mc1'; };
 }
 function item(x) {
   return `<div class="item"><div class="k">${esc(x.date.slice(5).replace('-', '/'))}</div><div style="flex:1">
@@ -193,19 +203,41 @@ function viewRec(kind = '痛み') {
   };
 }
 
-/* ---------- カード ---------- */
+/* ---------- カード・検査結果 ---------- */
 async function viewCards() {
   shell('<p class="muted">読み込んでいます…</p>', 'cards');
-  let cs; try { cs = await api('cards'); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
-  shell(`<section class="card"><h2>おうちでのセルフケア</h2><p class="muted" style="margin:0 0 6px">院でお渡ししたコンディショニングカードです。押すと大きく見られます。</p>
-    <div class="cardlist">${cs.length ? cs.map((c, i) => `<button data-i="${i}">${ic('card', '#2F4F6F')}<span class="n">${esc(c.title)}<small>${esc(c.date.replace(/-/g, '/'))} にお渡し</small></span>›</button>`).join('') : '<p class="muted">まだカードはありません。</p>'}</div></section>`, 'cards');
+  let cs, ds; try { [cs, ds] = await Promise.all([api('cards'), api('docs')]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  shell(`<section class="card"><h2>おうちでのセルフケア</h2><p class="muted" style="margin:0 0 6px">院でお渡ししたカードです。押すと大きく見られます。</p>
+    <div class="cardlist">${cs.length ? cs.map((c, i) => `<button data-i="${i}">${ic('card', '#2F4F6F')}<span class="n">${esc(c.title)}${c.dose ? `<br><span class="dose">${esc(c.dose)}</span>` : ''}<small>${esc(c.date.replace(/-/g, '/'))} にお渡し</small></span>›</button>`).join('') : '<p class="muted">まだカードはありません。</p>'}</div></section>
+    <section class="card"><h2>検査の結果</h2><p class="muted" style="margin:0 0 6px">コンディショニングドック・姿勢測定・体組成測定の結果です。</p>
+    <div class="cardlist">${ds.length ? ds.map((d, i) => `<button data-d="${i}">${ic('doc', '#2F4F6F')}<span class="n">${esc(d.kind)}<small>${esc(d.date.replace(/-/g, '/'))} の測定</small></span>›</button>`).join('') : '<p class="muted">まだ結果はありません。</p>'}</div></section>`, 'cards');
   $$('[data-i]').forEach(b => b.onclick = async () => {
     const c = cs[+b.dataset.i];
-    shell(`<section class="card viewer"><h2>${esc(c.title)}</h2><p class="muted">読み込んでいます…</p></section><button class="btn ghost" id="back">一覧にもどる</button>`, 'cards');
+    shell(`<section class="card viewer"><h2>${esc(c.title)}</h2>${c.dose ? `<p style="margin:0 0 6px"><span class="dose">${esc(c.dose)}</span></p>` : ''}${c.how ? `<p style="margin:0 0 10px">${esc(c.how)}</p>` : ''}<p class="muted" id="ld">読み込んでいます…</p></section><button class="btn ghost" id="back">一覧にもどる</button>`, 'cards');
     $('#back').onclick = viewCards;
-    try { const im = await api('cardImg', { code: c.code }); $('.viewer p').outerHTML = `<img src="data:${im.mime};base64,${im.data}" alt="${esc(c.title)}のカード">`; }
-    catch (e) { $('.viewer p').textContent = e.message; }
+    try { const im = await api('cardImg', { code: c.code }); $('#ld').outerHTML = `<img src="data:${im.mime};base64,${im.data}" alt="${esc(c.title)}のカード">`; }
+    catch (e) { $('#ld').textContent = e.message; }
   });
+  $$('[data-d]').forEach(b => b.onclick = async () => {
+    const d = ds[+b.dataset.d];
+    shell(`<section class="card viewer"><h2>${esc(d.kind)}</h2><p class="muted" style="margin:0 0 10px">${esc(d.date.replace(/-/g, '/'))} の測定</p><div id="pdf"><p class="muted">読み込んでいます…</p></div></section><button class="btn ghost" id="back">一覧にもどる</button>`, 'cards');
+    $('#back').onclick = viewCards;
+    try { const r = await api('docPdf', { id: d.id }); await showPdf(r.data, $('#pdf')); }
+    catch (e) { $('#pdf').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  });
+}
+async function showPdf(b64, box) {
+  if (!window.pdfjsLib) await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = () => ng(new Error('表示の準備ができませんでした')); document.head.appendChild(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const pdf = await pdfjsLib.getDocument({ data: u8 }).promise;
+  box.innerHTML = '';
+  const w = Math.min(box.clientWidth || 360, 900) * (window.devicePixelRatio || 1);
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pg = await pdf.getPage(n), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w / v0.width });
+    const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; box.appendChild(cv);
+    await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  }
 }
 
 /* ---------- これまで ---------- */
@@ -259,7 +291,9 @@ async function mockApi(op, b) {
   if (op === 'home') return { name: '山田 花子', next: { date: '2026-12-03', start: 600, menu: '鍼灸施術（60分）' }, recent: MOCKDB.logs.slice(0, 3) };
   if (op === 'logs') return MOCKDB.logs;
   if (op === 'addLog') { MOCKDB.logs.unshift({ id: 'x', date: b.date, kind: b.kind, pain: b.pain, areas: (b.areas || []).join('・'), text: [(b.events || []).join('・'), b.text].filter(Boolean).join('　'), sleep: b.sleep, meal: b.meal }); return { id: 'x' }; }
-  if (op === 'cards') return [{ code: 'LUM-TRN-01', title: 'ドローイン', date: '2026-11-18' }, { code: 'HIP-STR-02', title: 'お尻のストレッチ', date: '2026-11-18' }, { code: 'THO-MOB-01', title: '胸を開くストレッチ', date: '2026-11-04' }];
+  if (op === 'cards') return [{ code: 'LUM-TRN-01', title: 'ドローイン', date: '2026-11-18', dose: '10秒×10回', how: 'お腹をへこませたまま呼吸を続ける' }, { code: 'HIP-STR-02', title: 'お尻のストレッチ', date: '2026-11-18', dose: '左右 各30秒×2' }, { code: 'THO-MOB-01', title: '胸を開くストレッチ', date: '2026-11-04' }];
+  if (op === 'docs') return [{ id: 'd1', kind: '姿勢測定', date: '2026-11-20' }, { id: 'd2', kind: 'コンディショニングドック', date: '2026-10-02' }];
+  if (op === 'docPdf') throw new Error('（見本では結果のPDFは出ません）');
   if (op === 'cardImg') throw new Error('（見本ではカードの画像は出ません）');
   if (op === 'unlink') { MOCKDB.linked = false; return { ok: true }; }
 }
