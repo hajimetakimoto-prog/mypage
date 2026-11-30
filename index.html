@@ -5,62 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一鍼灸院 マイページ</title>
 <style>
-:root{--ink:#1E1C1A;--sub:#5E5852;--line:#E3DED6;--paper:#F6F3EE;--card:#FFFFFF;--ac:#2F4F6F;--ac2:#E8EEF4;--warn:#9A4A12;--warnbg:#FBEFE4}
+
+:root{--ink:#2A2622;--sub:#6B635B;--line:#EDE4D8;--paper:#FFF8EF;--card:#FFFFFF;--ac:#2E7D8C;--ac2:#E3F3F4;--warn:#C2552D;--warnbg:#FDEBE3;
+  --c1:#F08A5D;--c1b:#FDE9DF;--c2:#3BA39C;--c2b:#E0F3F1;--c3:#8E7CC3;--c3b:#EEEAF8;--sun:#F4B740}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
-header .mark{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:serif;font-weight:700;font-size:22px;flex:none}
+header{background:linear-gradient(135deg,#2E7D8C,#3BA39C 60%,#7CC6A4);color:#fff;padding:14px 16px 18px;display:flex;align-items:center;gap:10px;border-radius:0 0 22px 22px}
+header .mark{width:42px;height:42px;border-radius:50%;background:#fff;color:#2E7D8C;display:flex;align-items:center;justify-content:center;font-family:serif;font-weight:700;font-size:23px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 header .t{display:flex;flex-direction:column;line-height:1.3}
-header .t b{font-size:16px}header .t span{font-size:12px;color:var(--sub)}
+header .t b{font-size:16px}header .t span{font-size:13px;opacity:.92}
 main{flex:1;padding:14px 16px 96px;display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-h2{margin:0 0 8px;font-size:17px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(120,90,50,.07)}
+h2{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:6px}
+h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--ac);display:inline-block}
 .muted{color:var(--sub);font-size:13px}
 .next{display:flex;gap:14px;align-items:center}
-.next .d{width:62px;height:66px;border-radius:12px;background:var(--ac2);color:var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;flex:none}
-.next .d small{font-size:12px}.next .d b{font-size:24px}
+.next .d{width:64px;height:68px;border-radius:14px;background:var(--c1);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;flex:none;box-shadow:0 2px 6px rgba(240,138,93,.35)}
+.next .d small{font-size:12px}.next .d b{font-size:26px}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.big button{border:0;border-radius:14px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.06);padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600;min-height:96px}
+.big button{border:0;border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:700;min-height:104px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.big button:nth-child(1){background:var(--c1b);color:#A2431E}.big button:nth-child(2){background:var(--c2b);color:#1F6F69}.big button:nth-child(3){background:var(--c3b);color:#5B4A99}
+.big .ico{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .big svg{width:30px;height:30px}
-.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:17px;font-weight:700;padding:14px;margin-top:4px}
-.btn.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ac);color:#fff;font-size:17px;font-weight:700;padding:14px;margin-top:4px;box-shadow:0 2px 6px rgba(46,125,140,.3)}
+.btn.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac);box-shadow:none}
 .btn:disabled{opacity:.5}
-.lbl{font-size:14px;font-weight:600;margin:14px 0 6px;display:block}
-.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
-.scale button{border:1px solid var(--line);background:#fff;border-radius:8px;height:46px;font-size:16px;font-weight:600;padding:0}
-.scale button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lbl{font-size:14px;font-weight:700;margin:16px 0 6px;display:block}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.faces button{border:2px solid transparent;background:none;border-radius:14px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.25;color:var(--sub)}
+.faces button svg{width:100%;max-width:52px;height:auto}
+.faces button b{font-size:15px;color:var(--ink)}
+.faces button.on{border-color:var(--warn);background:var(--warnbg)}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}
+.scale button{border:1px solid var(--line);background:#fff;border-radius:8px;height:38px;font-size:15px;font-weight:700;padding:0}
+.scale button.on{background:var(--warn);color:#fff;border-color:var(--warn)}
 .scale-l{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;min-height:42px}
 .chips button.on{background:var(--ac2);border:2px solid var(--ac);color:var(--ac);font-weight:700;padding:7px 13px}
-textarea,input[type=text],input[type=date],input[inputmode]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+.tabs3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs3 button{border:0;border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;background:#F4EEE6;color:var(--sub)}
+.tabs3 button.on.k0{background:var(--c1);color:#fff}.tabs3 button.on.k1{background:var(--c2);color:#fff}.tabs3 button.on.k2{background:var(--c3);color:#fff}
+textarea,input[type=text],input[type=date],input[inputmode]{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
 textarea{min-height:96px;resize:vertical}
-.item{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item{display:flex;gap:10px;padding:10px 0;border-top:1px dashed var(--line);align-items:flex-start}
 .item:first-of-type{border-top:0}
-.item .k{flex:none;width:76px;font-size:12px;color:var(--sub)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--ac2);color:var(--ac);margin-right:6px}
-.tag.p{background:var(--warnbg);color:var(--warn)}
-.cardlist button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;border-top:1px solid var(--line);padding:12px 0;text-align:left}
+.item .k{flex:none;width:44px;font-size:12px;color:var(--sub);padding-top:2px}
+.item .fc{width:34px;height:34px;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--c2b);color:#1F6F69;margin-right:6px}
+.tag.p{background:var(--c1b);color:#A2431E}.tag.m{background:var(--c3b);color:#5B4A99}
+.cardlist button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;border-top:1px dashed var(--line);padding:12px 0;text-align:left}
 .cardlist button:first-child{border-top:0}
-.cardlist svg{width:28px;height:28px;flex:none}
+.cardlist svg{width:30px;height:30px;flex:none;padding:5px;border-radius:10px;background:var(--ac2)}
 .cardlist .n{flex:1}.cardlist .n small{display:block;color:var(--sub);font-size:12px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.04)}
 nav button{border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--sub)}
 nav button.on{color:var(--ac);font-weight:700}
-nav svg{width:24px;height:24px}
+nav button.on svg{background:var(--ac2);border-radius:10px}
+nav svg{width:30px;height:26px;padding:1px 3px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
 .err{color:var(--warn);font-size:14px}
-.consent{font-size:13px;color:var(--sub);background:var(--paper);border-radius:10px;padding:10px 12px}
+.consent{font-size:13px;color:var(--sub);background:var(--paper);border-radius:12px;padding:10px 12px}
 .consent ul{margin:4px 0 0;padding-left:18px}
 .code{letter-spacing:.5em;text-align:center;font-size:24px!important;font-weight:700}
-.viewer img{width:100%;border-radius:10px;display:block}
-.viewer canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:10px;background:#fff}
+.viewer img{width:100%;border-radius:12px;display:block}
+.viewer canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:10px;background:#fff}
 .ask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.ask a,.ask button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ac);border-radius:10px;background:#fff;color:var(--ac);font-weight:700;font-size:15px;padding:10px 6px;text-decoration:none;min-height:46px}
+.ask a,.ask button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:var(--ac2);color:var(--ac);font-weight:700;font-size:15px;padding:10px 6px;text-decoration:none;min-height:46px}
+.ask button{background:#E6F6E9;color:#1E8A3A}
 .ask svg{width:20px;height:20px}
-.dose{display:inline-block;font-size:13px;background:var(--ac2);color:var(--ac);border-radius:6px;padding:1px 8px;margin-top:2px}
+.dose{display:inline-block;font-size:13px;background:var(--c1b);color:#A2431E;border-radius:6px;padding:1px 8px;margin-top:2px}
+.wx{background:linear-gradient(160deg,#EAF6FF,#FFF6E0);}
+.wx .top{display:flex;align-items:center;gap:12px}
+.wx .em{font-size:44px;line-height:1}
+.wx .tm b{font-size:24px}.wx .tm .hi{color:#D2532B}.wx .tm .lo{color:#2E6FB0}
+.wx .pr{margin-top:10px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);border-radius:12px;padding:8px 10px}
+.wx .pr b{font-size:18px}
+.wx .alert{margin-top:8px;background:#FFF1D6;color:#8A5A00;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600}
 .hidden{display:none!important}
 a{color:var(--ac)}
 </style>
@@ -90,6 +113,48 @@ const ICON = {
   tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
 };
+// 顔のスケール（0〜10）。色は緑→黄→赤、口は笑顔→への字、8以上は眉・10は涙
+const FACE_LABEL = { 0: '痛みなし', 2: 'わずかに痛い', 4: '多少痛い', 6: 'けっこう痛い', 8: 'かなり痛い', 10: '最高に痛い' };
+function faceColor(v) {
+  const st = [[0, [143, 214, 160]], [3, [205, 232, 150]], [5, [252, 225, 130]], [7, [250, 184, 120]], [10, [240, 128, 112]]];
+  let a = st[0], b = st[st.length - 1];
+  for (let i = 0; i < st.length - 1; i++) if (v >= st[i][0] && v <= st[i + 1][0]) { a = st[i]; b = st[i + 1]; break; }
+  const t = b[0] === a[0] ? 0 : (v - a[0]) / (b[0] - a[0]);
+  return 'rgb(' + a[1].map((c, i) => Math.round(c + (b[1][i] - c) * t)).join(',') + ')';
+}
+function face(v, cls = '') {
+  v = Math.max(0, Math.min(10, +v || 0));
+  const mc = 19.5 - v * 0.75, my = 15.5 + (v > 6 ? 0.6 : 0);
+  const brow = v >= 6 ? `<path d="M6.8 ${8.6 - (v - 6) * 0.15} L10 ${7.6 + (v - 6) * 0.25}M17.2 ${8.6 - (v - 6) * 0.15} L14 ${7.6 + (v - 6) * 0.25}" />` : '';
+  const tear = v >= 9 ? '<path d="M7.3 12.6c-.7 1.1-1 1.7-1 2.2a1 1 0 0 0 2 0c0-.5-.3-1.1-1-2.2z" fill="#6FB7E9" stroke="none"/><path d="M16.7 12.6c-.7 1.1-1 1.7-1 2.2a1 1 0 0 0 2 0c0-.5-.3-1.1-1-2.2z" fill="#6FB7E9" stroke="none"/>' : '';
+  const eyes = v <= 1 ? '<path d="M7.4 10.6q1.2-1.4 2.4 0M14.2 10.6q1.2-1.4 2.4 0"/>' : '<circle cx="8.6" cy="10.2" r="1.05" fill="#4A3B30" stroke="none"/><circle cx="15.4" cy="10.2" r="1.05" fill="#4A3B30" stroke="none"/>';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#4A3B30" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="${faceColor(v)}" stroke="#C9B9A6" stroke-width=".7"/>${eyes}${brow}${tear}<path d="M7.8 ${my} Q12 ${mc} 16.2 ${my}"/>${v <= 1 ? '<circle cx="6.3" cy="13.4" r="1.3" fill="#F4A6A0" stroke="none" opacity=".7"/><circle cx="17.7" cy="13.4" r="1.3" fill="#F4A6A0" stroke="none" opacity=".7"/>' : ''}</svg>`;
+}
+// 名張の天気と気圧（Open-Meteo・登録不要の無料の天気情報）
+const WX_AT = { lat: 34.63, lon: 136.11, name: '名張' };
+const WMO = c => c === 0 ? ['☀️', '晴れ'] : c <= 2 ? ['🌤️', '晴れ時々くもり'] : c === 3 ? ['☁️', 'くもり'] : c <= 48 ? ['🌫️', '霧'] : c <= 57 ? ['🌦️', '霧雨'] : c <= 67 ? ['🌧️', '雨'] : c <= 77 ? ['❄️', '雪'] : c <= 82 ? ['🌦️', 'にわか雨'] : c <= 86 ? ['🌨️', 'にわか雪'] : ['⛈️', '雷雨'];
+async function weather() {
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_AT.lat}&longitude=${WX_AT.lon}&hourly=pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=2`;
+    const j = await (await fetch(u)).json();
+    const now = new Date(), hh = now.getHours(), t = j.hourly.pressure_msl;
+    const p0 = t[hh], p12 = t[Math.min(t.length - 1, hh + 12)];
+    const min12 = Math.min(...t.slice(hh, hh + 13)), drop = Math.round((p0 - min12) * 10) / 10;
+    return { code: j.daily.weather_code[0], hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]),
+      rain: j.daily.precipitation_probability_max[0], p0: Math.round(p0), trend: Math.round((p12 - p0) * 10) / 10, drop, series: t.slice(hh, hh + 25) };
+  } catch (e) { return null; }
+}
+function wxCard(w) {
+  if (!w) return '';
+  const [em, tx] = WMO(w.code);
+  const arrow = w.trend <= -2 ? '↘ 下がる' : w.trend >= 2 ? '↗ 上がる' : '→ ほぼ横ばい';
+  const s = w.series, mn = Math.min(...s) - 1, mx = Math.max(...s) + 1, W = 120, H = 34;
+  const spark = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="#2E7D8C" stroke-width="2" points="${s.map((v, i) => (i * W / (s.length - 1)).toFixed(1) + ',' + (H - 3 - (v - mn) / (mx - mn) * (H - 6)).toFixed(1)).join(' ')}"/></svg>`;
+  return `<section class="card wx"><div class="top"><span class="em">${em}</span><div class="tm"><div class="muted" style="margin:0">今日の${WX_AT.name}　${tx}</div>
+      <b class="hi">${w.hi}°</b> / <b class="lo">${w.lo}°</b>　<span class="muted">☂ ${w.rain ?? '-'}%</span></div></div>
+    <div class="pr"><div><div class="muted" style="margin:0">気圧</div><b>${w.p0}</b> hPa</div><div style="flex:1;font-size:14px;font-weight:600;color:${w.trend <= -2 ? '#C2552D' : '#2E7D8C'}">${arrow}<div class="muted" style="font-weight:400">これから12時間</div></div>${spark}</div>
+    ${w.drop >= 4 ? `<div class="alert">⚠ 半日で気圧が${w.drop}hPaほど下がる見込みです。頭痛や古傷の痛みが出やすい方は、無理をせず早めに休みましょう。</div>` : ''}</section>`;
+}
 const ic = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -141,9 +206,9 @@ function viewLink() {
 /* ---------- ホーム ---------- */
 async function viewHome() {
   shell('<p class="muted">読み込んでいます…</p>', 'home');
-  let h; try { h = await api('home'); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  let h, w; try { [h, w] = await Promise.all([api('home'), weather()]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
   const n = h.next;
-  shell(`<section class="card"><h2>次回のご来院</h2>
+  shell(`${wxCard(w)}<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>次回のご来院</h2>
       ${n && !n.none ? `<div class="next"><div class="d"><small>${+n.date.slice(5, 7)}月</small><b>${+n.date.slice(8)}</b></div>
         <div><b style="font-size:17px">${jdate(n.date)} ${hm(n.start)}〜</b><div class="muted">${esc(n.menu)}</div></div></div>`
       : `<p style="margin:0" class="muted">${n ? 'いまはご予約がありません。' : '予約の情報を読み込めませんでした。'}</p>`}
@@ -151,16 +216,16 @@ async function viewHome() {
       <div class="ask"><a href="tel:0595446776">${ic('tel')}電話する</a><button id="talk">${ic('talk')}LINEで送る</button></div>
       <p class="muted" style="margin:6px 0 0;font-size:12px">「LINEで送る」を押すとトーク画面に移ります。マイページへは、トーク画面の下のメニュー「マイページ」から戻れます。</p></section>
     <section><div class="big">
-      <button data-rec="痛み">${ic('pain', '#9A4A12')}痛みを記録</button>
-      <button data-rec="体調">${ic('cold', '#2F4F6F')}体調のできごと</button>
-      <button data-rec="伝えたいこと">${ic('talk', '#2F4F6F')}伝えたいこと</button></div></section>
-    <section class="card"><h2>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>`, 'home');
+      <button data-rec="痛み"><span class="ico">${face(h.lastPain ? h.lastPain.pain : 2)}</span>痛みを記録</button>
+      <button data-rec="体調"><span class="ico">${ic('cold', '#3BA39C')}</span>体調のできごと</button>
+      <button data-rec="伝えたいこと"><span class="ico">${ic('talk', '#8E7CC3')}</span>伝えたいこと</button></div></section>
+    <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>`, 'home');
   $$('[data-rec]').forEach(b => b.onclick = () => viewRec(b.dataset.rec));
   $('#talk').onclick = () => { if (MOCK) return toast('（見本ではトークに移りません）'); if (liff.isInClient()) liff.closeWindow(); else location.href = 'https://line.me/R/ti/p/@xat.0000194707.mc1'; };
 }
 function item(x) {
-  return `<div class="item"><div class="k">${esc(x.date.slice(5).replace('-', '/'))}</div><div style="flex:1">
-    <span class="tag ${x.kind === '痛み' ? 'p' : ''}">${esc(x.kind)}</span>${x.kind === '痛み' ? `<b>${x.pain}</b>/10 ${esc(x.areas || '')}` : ''}
+  return `<div class="item"><div class="k">${esc(x.date.slice(5).replace('-', '/'))}</div>${x.kind === '痛み' && x.pain != null ? face(x.pain, 'fc') : ''}<div style="flex:1">
+    <span class="tag ${x.kind === '痛み' ? 'p' : x.kind === '伝えたいこと' ? 'm' : ''}">${esc(x.kind)}</span>${x.kind === '痛み' ? `<b>${x.pain}</b>/10 ${esc(x.areas || '')}` : ''}
     ${x.text ? `<div style="white-space:pre-wrap">${esc(x.text)}</div>` : ''}${x.sleep || x.meal ? `<div class="muted">${esc([x.sleep && '睡眠：' + x.sleep, x.meal && '食事：' + x.meal].filter(Boolean).join('　'))}</div>` : ''}</div></div>`;
 }
 
@@ -169,15 +234,16 @@ function viewRec(kind = '痛み') {
   const f = { kind, pain: null, areas: [], events: [], sleep: '', meal: '' };
   const tabs = ['痛み', '体調', '伝えたいこと'];
   shell(`<section class="card">
-      <div class="chips" role="tablist">${tabs.map(t => `<button data-k="${t}" class="${t === kind ? 'on' : ''}">${t === '体調' ? '体調のできごと' : t === '伝えたいこと' ? '次回伝えたいこと' : '痛み'}</button>`).join('')}</div>
+      <div class="tabs3" role="tablist">${tabs.map((t, i) => `<button data-k="${t}" class="k${i} ${t === kind ? 'on' : ''}">${t === '体調' ? '体調' : t === '伝えたいこと' ? '伝えたいこと' : '痛み'}</button>`).join('')}</div>
       <div id="form"></div></section>`, 'rec');
   $$('[data-k]').forEach(b => b.onclick = () => viewRec(b.dataset.k));
   const F = $('#form');
   const chips = (id, list, multi) => `<div class="chips" id="${id}">${list.map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   if (kind === '痛み') F.innerHTML = `
-      <span class="lbl">いまの痛み（0＝痛みなし、10＝これ以上ない痛み）</span>
+      <span class="lbl">いまの痛みに近い顔を選んでください</span>
+      <div class="faces" id="fc">${[0, 2, 4, 6, 8, 10].map(i => `<button type="button" data-n="${i}">${face(i)}<b>${i}</b>${FACE_LABEL[i]}</button>`).join('')}</div>
       <div class="scale" id="sc">${[...Array(11)].map((_, i) => `<button type="button" data-n="${i}">${i}</button>`).join('')}</div>
-      <div class="scale-l"><span>痛みなし</span><span>これ以上ない</span></div>
+      <div class="scale-l"><span>あいだの数字も選べます</span><span></span></div>
       <span class="lbl">痛むところ（いくつでも）</span>${chips('ar', AREAS)}
       <label class="lbl" for="tx">困っている動作・様子（なくてもOK）</label><textarea id="tx" placeholder="例：朝、靴下をはくときに腰が痛い"></textarea>`;
   else if (kind === '体調') F.innerHTML = `
@@ -190,7 +256,8 @@ function viewRec(kind = '痛み') {
       <p class="muted" style="margin:6px 0 0">急ぎのご相談は、LINEのトークか電話（0595-44-6776）でお願いします。</p>`;
   F.insertAdjacentHTML('beforeend', `<label class="lbl" for="dt">日付</label><input type="date" id="dt" value="${today()}" max="${today()}">
       <p class="err" id="err"></p><button class="btn" id="save">記録する</button>`);
-  $$('#sc button').forEach(b => b.onclick = () => { f.pain = +b.dataset.n; $$('#sc button').forEach(x => x.classList.toggle('on', x === b)); });
+  const setPain = n => { f.pain = n; $$('#sc button').forEach(x => x.classList.toggle('on', +x.dataset.n === n)); $$('#fc button').forEach(x => x.classList.toggle('on', +x.dataset.n === n || (n % 2 === 1 && +x.dataset.n === n - 1))); };
+  $$('#sc button, #fc button').forEach(b => b.onclick = () => setPain(+b.dataset.n));
   const multi = (id, key) => $$(`#${id} button`).forEach(b => b.onclick = () => { b.classList.toggle('on'); f[key] = $$(`#${id} button.on`).map(x => x.dataset.v); });
   const single = (id, key) => $$(`#${id} button`).forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); $$(`#${id} button`).forEach(x => x.classList.remove('on')); b.classList.toggle('on', on); f[key] = on ? b.dataset.v : ''; });
   multi('ar', 'areas'); multi('ev', 'events'); single('sl', 'sleep'); single('me', 'meal');
@@ -250,12 +317,12 @@ async function viewHist() {
     const W = 320, H = 110, xs = i => 16 + i * (W - 32) / (pains.length - 1), ys = v => 10 + (10 - v) * (H - 30) / 10;
     graph = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="痛みの点数の移り変わり" style="width:100%;height:auto">
       ${[0, 5, 10].map(v => `<line x1="16" x2="${W - 16}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E3DED6"/><text x="2" y="${ys(v) + 4}" font-size="10" fill="#5E5852">${v}</text>`).join('')}
-      <polyline fill="none" stroke="#9A4A12" stroke-width="2.5" points="${pains.map((p, i) => xs(i) + ',' + ys(p.pain)).join(' ')}"/>
-      ${pains.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.pain)}" r="3.5" fill="#9A4A12"/>`).join('')}
+      <polyline fill="none" stroke="#E6B9A0" stroke-width="2.5" points="${pains.map((p, i) => xs(i) + ',' + ys(p.pain)).join(' ')}"/>
+      ${pains.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.pain)}" r="5" fill="${faceColor(p.pain)}" stroke="#fff" stroke-width="1.5"/>`).join('')}
       <text x="16" y="${H - 2}" font-size="10" fill="#5E5852">${pains[0].date.slice(5).replace('-', '/')}</text><text x="${W - 16}" y="${H - 2}" font-size="10" fill="#5E5852" text-anchor="end">${pains[pains.length - 1].date.slice(5).replace('-', '/')}</text></svg>`;
   }
-  shell(`${graph ? `<section class="card"><h2>痛みの移り変わり</h2>${graph}</section>` : ''}
-    <section class="card"><h2>これまでの記録</h2>${ls.length ? ls.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>'}</section>
+  shell(`${graph ? `<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>痛みの移り変わり</h2>${graph}</section>` : ''}
+    <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>これまでの記録</h2>${ls.length ? ls.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>'}</section>
     <button class="btn ghost" id="unlink" style="font-size:14px">院との連携をやめる</button>`, 'hist');
   $('#unlink').onclick = async () => {
     if (!confirm('連携をやめると、この画面から記録を書いたり見たりできなくなります。よろしいですか？')) return;
