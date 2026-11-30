@@ -83,6 +83,11 @@ nav svg{width:30px;height:26px;padding:1px 3px}
 .wx .tm b{font-size:24px}.wx .tm .hi{color:#D2532B}.wx .tm .lo{color:#2E6FB0}
 .wx .pr{margin-top:10px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);border-radius:12px;padding:8px 10px}
 .wx .pr b{font-size:18px}
+.wx .chips2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.wx .chips2 div{background:rgba(255,255,255,.75);border-radius:12px;padding:6px 6px 5px;text-align:center;line-height:1.3}
+.wx .chips2 small{display:block;font-size:11px;color:var(--sub)}
+.wx .chips2 b{font-size:14px}
+.lv0{color:#2E8B57}.lv1{color:#B08900}.lv2{color:#D2691E}.lv3{color:#C0392B}
 .wx .alert{margin-top:8px;background:#FFF1D6;color:#8A5A00;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600}
 .hidden{display:none!important}
 a{color:var(--ac)}
@@ -135,13 +140,17 @@ const WX_AT = { lat: 34.63, lon: 136.11, name: '名張' };
 const WMO = c => c === 0 ? ['☀️', '晴れ'] : c <= 2 ? ['🌤️', '晴れ時々くもり'] : c === 3 ? ['☁️', 'くもり'] : c <= 48 ? ['🌫️', '霧'] : c <= 57 ? ['🌦️', '霧雨'] : c <= 67 ? ['🌧️', '雨'] : c <= 77 ? ['❄️', '雪'] : c <= 82 ? ['🌦️', 'にわか雨'] : c <= 86 ? ['🌨️', 'にわか雪'] : ['⛈️', '雷雨'];
 async function weather() {
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_AT.lat}&longitude=${WX_AT.lon}&hourly=pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=2`;
-    const j = await (await fetch(u)).json();
-    const now = new Date(), hh = now.getHours(), t = j.hourly.pressure_msl;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_AT.lat}&longitude=${WX_AT.lon}&hourly=pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&past_days=1&forecast_days=2`;
+    const qa = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${WX_AT.lat}&longitude=${WX_AT.lon}&hourly=dust,pm2_5&timezone=Asia%2FTokyo&forecast_days=1`;
+    const [j, a] = await Promise.all([fetch(u).then(r => r.json()), fetch(qa).then(r => r.json()).catch(() => null)]);
+    const now = new Date(), hh = now.getHours() + 24, t = j.hourly.pressure_msl;   // past_days=1 なので今日は24時間後ろ
     const p0 = t[hh], p12 = t[Math.min(t.length - 1, hh + 12)];
     const min12 = Math.min(...t.slice(hh, hh + 13)), drop = Math.round((p0 - min12) * 10) / 10;
-    return { code: j.daily.weather_code[0], hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]),
-      rain: j.daily.precipitation_probability_max[0], p0: Math.round(p0), trend: Math.round((p12 - p0) * 10) / 10, drop, series: t.slice(hh, hh + 25) };
+    const D = j.daily, mx = arr => { const v = (arr || []).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+    return { code: D.weather_code[1], hi: Math.round(D.temperature_2m_max[1]), lo: Math.round(D.temperature_2m_min[1]),
+      rain: D.precipitation_probability_max[1], p0: Math.round(p0), trend: Math.round((p12 - p0) * 10) / 10, drop, series: t.slice(hh, hh + 25),
+      range: Math.round(D.temperature_2m_max[1] - D.temperature_2m_min[1]), vsY: Math.round(D.temperature_2m_max[1] - D.temperature_2m_max[0]),
+      dust: a ? mx(a.hourly.dust) : null, pm: a ? mx(a.hourly.pm2_5) : null };
   } catch (e) { return null; }
 }
 function wxCard(w) {
@@ -153,7 +162,24 @@ function wxCard(w) {
   return `<section class="card wx"><div class="top"><span class="em">${em}</span><div class="tm"><div class="muted" style="margin:0">今日の${WX_AT.name}　${tx}</div>
       <b class="hi">${w.hi}°</b> / <b class="lo">${w.lo}°</b>　<span class="muted">☂ ${w.rain ?? '-'}%</span></div></div>
     <div class="pr"><div><div class="muted" style="margin:0">気圧</div><b>${w.p0}</b> hPa</div><div style="flex:1;font-size:14px;font-weight:600;color:${w.trend <= -2 ? '#C2552D' : '#2E7D8C'}">${arrow}<div class="muted" style="font-weight:400">これから12時間</div></div>${spark}</div>
-    ${w.drop >= 4 ? `<div class="alert">⚠ 半日で気圧が${w.drop}hPaほど下がる見込みです。頭痛や古傷の痛みが出やすい方は、無理をせず早めに休みましょう。</div>` : ''}</section>`;
+    <div class="chips2">
+      <div><small>寒暖差</small><b class="lv${w.range >= 15 ? 3 : w.range >= 10 ? 2 : 0}">${w.range}℃</b><small>昨日より${w.vsY > 0 ? '+' : ''}${w.vsY}℃</small></div>
+      <div><small>黄砂</small>${lvl(w.dust, [20, 50, 150], ['ほぼなし', '少し', '多い', 'とても多い'])}</div>
+      <div><small>PM2.5</small>${lvl(w.pm, [15, 35, 70], ['少ない', 'ふつう', '多い', 'とても多い'])}</div></div>
+    ${pollenNote()}
+    ${w.drop >= 4 ? `<div class="alert">⚠ 半日で気圧が${w.drop}hPaほど下がる見込みです。頭痛や古傷の痛みが出やすい方は、無理をせず早めに休みましょう。</div>` : ''}
+    ${w.range >= 10 || Math.abs(w.vsY) >= 5 ? `<div class="alert">🌡 ${w.range >= 10 ? `朝晩と日中の気温差が${w.range}℃あります` : `昨日より最高気温が${Math.abs(w.vsY)}℃${w.vsY > 0 ? '高い' : '低い'}見込みです`}。体が冷えないよう、脱ぎ着しやすい服で調整しましょう。</div>` : ''}
+    ${w.dust >= 50 || w.pm >= 35 ? '<div class="alert">😷 黄砂やPM2.5が多めです。外ではマスクを、洗濯物は部屋干しがおすすめです。</div>' : ''}</section>`;
+}
+function lvl(v, th, words) {
+  if (v == null) return '<b>－</b><small>情報なし</small>';
+  const i = th.findIndex(x => v < x), k = i < 0 ? 3 : i;
+  return `<b class="lv${k}">${words[k]}</b><small>${Math.round(v)} μg/m³</small>`;
+}
+function pollenNote() {
+  const m = new Date().getMonth() + 1;
+  const t = m >= 2 && m <= 4 ? 'スギ・ヒノキ花粉' : m === 5 ? 'ヒノキ・イネ科の花粉' : m >= 8 && m <= 10 ? 'ブタクサなどの花粉' : '';
+  return t ? `<div class="alert" style="background:#F3EEFA;color:#5B4A99">🌸 ${t}の時期です（飛ぶ量の予報は、天気予報サイトでご確認ください）。</div>` : '';
 }
 const ic = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
