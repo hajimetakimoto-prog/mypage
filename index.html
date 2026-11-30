@@ -99,7 +99,7 @@ const jdate = s => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth()
 const hm = m => m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 function toast(t, ms = 2500) { const e = $('#toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms); }
 
-let TOKEN = '', ME = null, TAB = 'home';
+let TOKEN = '', ME = null, TAB = 'home', PRE_CODE = '';
 async function api(op, body = {}) {
   if (MOCK) return mockApi(op, body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, op, idToken: TOKEN }) });
@@ -126,7 +126,7 @@ function viewLink() {
         <li>記録はGoogleのサーバーに保存され、院長だけが見ます。ほかの患者さんには見えません。</li>
         <li>いつでも「これまで」の画面から、連携をやめられます。</li></ul></div>
       <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="agree" style="width:22px;height:22px">上の内容に同意します</label>
-      <label class="lbl" for="code">連携コード</label><input id="code" inputmode="numeric" maxlength="6" class="code" autocomplete="one-time-code">
+      <label class="lbl" for="code">連携コード${PRE_CODE ? '<span class="muted" style="font-weight:400">（入力ずみです）</span>' : ''}</label><input id="code" inputmode="numeric" maxlength="6" class="code" autocomplete="one-time-code" value="${esc(PRE_CODE)}">
       <p class="err" id="err"></p>
       <button class="btn" id="go">連携する</button></section>`, 'home');
   $('#go').onclick = async () => {
@@ -271,6 +271,7 @@ async function viewHist() {
       if (!liff.isLoggedIn()) return liff.login();
       TOKEN = liff.getIDToken();
     }
+    PRE_CODE = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
     ME = await api('me');
     ME.linked ? viewHome() : viewLink();
   } catch (e) { shell(`<section class="card"><p class="err">${esc(e.message || e)}</p><p class="muted">LINEのアプリから開き直してください。</p></section>`); }
