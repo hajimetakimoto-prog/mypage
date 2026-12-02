@@ -101,6 +101,30 @@ nav svg{width:30px;height:26px;padding:1px 3px}
 .bc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bc div{background:var(--paper);border-radius:12px;padding:8px 10px}
 .bc small{display:block;color:var(--sub);font-size:12px}.bc b{font-size:20px}.bc em{font-style:normal;font-size:12px;color:var(--sub)}
+.tabs3 button.on.k3{background:#E0A030;color:#fff}.tabs3 button.on.k4{background:#E07A5F;color:#fff}.tabs3 button.on.k5{background:var(--ac);color:#fff}
+.selfsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.selfsum button{border:0;border-radius:14px;background:var(--paper);padding:8px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.3;min-height:84px;justify-content:center}
+.selfsum small{font-size:12px;color:var(--sub)}.selfsum b{font-size:20px}.selfsum em{font-style:normal;font-size:12px;color:var(--sub)}
+.selfsum .add{color:var(--ac);font-weight:700;font-size:14px}
+.note{margin-top:10px;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;background:#FFF1D6;color:#8A5A00}
+.note.red{background:#FDE3DC;color:#B03A22}
+.bp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bp3 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.unit{font-size:13px;color:var(--sub)}
+.trn{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.trn:first-child{border-top:0}
+.trn .n{flex:1}.trn .n small{display:block;color:var(--sub);font-size:12px}
+.trn button,.donebtn{border:2px solid var(--ac);background:#fff;color:var(--ac);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-width:96px;min-height:44px}
+.trn button.on,.donebtn.on{background:var(--ac);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal span{font-size:11px;color:var(--sub)}
+.cal div{aspect-ratio:1;border-radius:10px;background:#F4EEE6;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub)}
+.cal div.on{background:var(--c2);color:#fff;font-weight:700}.cal div.fu{background:none}.cal div.td{outline:2px solid var(--c1)}
+.graph{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.terms h3{font-size:16px;margin:18px 0 6px;color:var(--ac)}.terms h4{font-size:15px;margin:12px 0 4px}
+.terms p,.terms li{font-size:14px}.terms ul{padding-left:20px;margin:4px 0}
 .hidden{display:none!important}
 a{color:var(--ac)}
 </style>
@@ -115,6 +139,7 @@ const LIFF_ID = '2012838987-CeYt6454';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxSBuu7LfW_nszyvjbTVKsbsmWL3kwNWI7Gy50Gk1OXN5ycIBZtWeS2qaIBEE-vzyow/exec';
 /* ======================================= */
 const MOCK = /[?&]mock=1/.test(location.search);
+const TERMS_V = '2026-12-02';   // 個人情報の取り扱い・利用規約の版（Apps Script の TERMS_V と同じにする）
 const AREAS = ['首', '肩', '背中', '腰', 'お尻', '股関節', '膝', '足首・足', '腕・肘', '手・手首', '頭', 'その他'];
 const EVENTS = ['風邪・発熱', '転んだ・ケガ', '病院を受診', '薬が変わった', '仕事・生活の変化', 'その他'];
 const SLEEP = ['よく眠れた', 'ふつう', 'あまり眠れなかった'];
@@ -128,6 +153,9 @@ const ICON = {
   cold: '<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
   talk: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
   tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  scale: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
   doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
 };
 // 顔のスケール（0〜10）。色は緑→黄→赤、口は笑顔→への字、8以上は眉・10は涙
@@ -215,7 +243,7 @@ function shell(inner, tab) {
   TAB = tab || TAB;
   $('#app').innerHTML = `<header><span class="mark" aria-hidden="true">一</span><div class="t"><b>一鍼灸院 マイページ</b><span>${esc(ME?.name ? ME.name + ' 様' : '')}</span></div></header>
     <main>${inner}</main>
-    ${ME?.linked ? `<nav>${[['home', 'ホーム', 'home'], ['rec', '記録する', 'pen'], ['cards', 'カード・結果', 'card'], ['hist', 'これまで', 'list']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</nav>` : ''}`;
+    ${ME?.linked && ME.terms ? `<nav>${[['home', 'ホーム', 'home'], ['rec', '記録する', 'pen'], ['cards', 'カード・結果', 'card'], ['hist', 'これまで', 'list']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</nav>` : ''}`;
   $$('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
 }
 function go(t) { ({ home: viewHome, rec: viewRec, cards: viewCards, hist: viewHist })[t](); }
@@ -225,18 +253,88 @@ function viewLink() {
   shell(`<section class="card"><h2>はじめに（1回だけ）</h2>
       <p style="margin:0 0 10px">院でお渡しした <b>6けたの連携コード</b> を入れてください。あなたの記録と、院のカルテが結び付きます。</p>
       <div class="consent"><b>ご確認ください</b><ul>
-        <li>入力した痛みや体調の記録は、一鍼灸院の施術に役立てるために使います。</li>
+        <li>痛み・体調・体重・血圧などの記録は、一鍼灸院の施術と、おうちでのセルフケアの指導に役立てるために使います。</li>
         <li>記録はGoogleのサーバーに保存され、院長だけが見ます。ほかの患者さんには見えません。</li>
-        <li>いつでも「これまで」の画面から、連携をやめられます。</li></ul></div>
-      <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="agree" style="width:22px;height:22px">上の内容に同意します</label>
+        <li>いつでも「これまで」の画面から、連携をやめられます。</li></ul>
+        <a href="#" id="terms" style="display:inline-block;margin-top:6px;font-weight:700">個人情報の取り扱い・利用規約を読む ›</a></div>
+      <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="agree" style="width:22px;height:22px;flex:none">個人情報の取り扱い・利用規約に同意します</label>
       <label class="lbl" for="code">連携コード${PRE_CODE ? '<span class="muted" style="font-weight:400">（入力ずみです）</span>' : ''}</label><input id="code" inputmode="numeric" maxlength="6" class="code" autocomplete="one-time-code" value="${esc(PRE_CODE)}">
       <p class="err" id="err"></p>
       <button class="btn" id="go">連携する</button></section>`, 'home');
+  $('#terms').onclick = e => { e.preventDefault(); PRE_CODE = $('#code').value.replace(/\D/g, '').slice(0, 6); viewTerms(viewLink); };
   $('#go').onclick = async () => {
     $('#err').textContent = '';
     if (!$('#agree').checked) return $('#err').textContent = '同意のチェックをお願いします';
     $('#go').disabled = true;
-    try { ME = await api('link', { code: $('#code').value, agree: true }); toast('連携しました'); viewHome(); }
+    try { ME = await api('link', { code: $('#code').value, agree: true, terms: TERMS_V }); toast('連携しました'); viewHome(); }
+    catch (e) { $('#err').textContent = e.message; $('#go').disabled = false; }
+  };
+}
+
+/* ---------- 個人情報の取り扱い・利用規約 ---------- */
+function termsHtml() {
+  return `<div class="terms"><h2>個人情報の取り扱い・利用規約</h2><p class="muted" style="margin:0">一鍼灸院 マイページ　2026年12月2日 制定</p>
+  <h3>個人情報の取り扱い</h3>
+  <h4>1. この文書について</h4>
+  <p>一鍼灸院（はじめ鍼灸院・三重県名張市丸之内・院長 瀧本 一。以下「院」）が、LINEから開く「マイページ」でお預かりする個人情報の取り扱いを定めたものです。</p>
+  <h4>2. お預かりする情報</h4>
+  <ul><li>LINEのご利用者を見分けるための番号と、LINEの表示名</li>
+    <li>お名前・電話番号・院のカルテ番号（連携のときに院が登録します）</li>
+    <li>ご自身で記録した内容：痛みの程度と場所、体調のできごと、睡眠・食事、伝えたいこと、体重、血圧・脈拍、セルフケアの記録</li>
+    <li>院からお送りする内容：次回のご予約、お渡しした指導カード、検査・測定の結果</li>
+    <li>ご利用の状況：マイページを開いた日時と、使った機能</li></ul>
+  <p>痛みや血圧などの体の情報は、法律で「要配慮個人情報」とされる情報にあたることがあります。院は、この文書に同意いただいた方からだけ、これらの情報をお預かりします。</p>
+  <h4>3. 使う目的</h4>
+  <ul><li>施術や、おうちでのセルフケアの指導に役立てるため</li>
+    <li>次回のご予約や、検査・測定の結果をお知らせするため</li>
+    <li>マイページを使いやすくするため（ご利用の状況を参考にします）</li></ul>
+  <p>これ以外の目的には使いません。</p>
+  <h4>4. 保存と管理</h4>
+  <ul><li>記録は、Google社のサービス（Googleスプレッドシート・Googleドライブ）に保存し、院のカルテに取り込みます。Google社のサーバーは、日本の外（アメリカなど）にあることがあります。</li>
+    <li>ご本人の確認には、LINEヤフー株式会社の「LINEログイン」を使います。院がLINEのパスワードを知ることはありません。</li>
+    <li>記録を見るのは院長だけです。ほかの患者さんには見えません。</li>
+    <li>院のカルテのパソコンは、インターネットから入れないようにしています。院のカルテからは、施術の記録（カルテの本文）や連絡の記録は送りません。</li></ul>
+  <h4>5. ほかの人や会社に渡すこと</h4>
+  <p>ご本人の同意がある場合と、法律で認められた場合（人の命や体を守るために必要で、ご本人の同意をいただくのが難しいときなど）を除き、ほかの人や会社に渡しません。</p>
+  <h4>6. 保存する期間</h4>
+  <p>マイページの記録は、連携をやめた後も、施術の記録の一部として院で保管します。消してほしいときは、院にお申し出ください。法律で保管が必要なものを除き、消去します。</p>
+  <h4>7. 見たい・直したい・使うのをやめてほしいとき</h4>
+  <p>ご本人から、記録の開示・訂正・削除・利用の停止のお申し出があれば、ご本人であることを確かめたうえで対応します。</p>
+  <h4>8. お問い合わせ</h4>
+  <p>一鍼灸院　電話 <a href="tel:0595446776">0595-44-6776</a>（LINEのトークでも受け付けます）</p>
+  <h3>利用規約</h3>
+  <h4>1. マイページについて</h4>
+  <p>マイページは、院に通っている方のための無料のサービスです。インターネットの通信料は、ご自身でご負担ください。</p>
+  <h4>2. 急なときは</h4>
+  <p>マイページの記録は、院長がすぐに見るとは限りません。急ぐご相談は、電話かLINEのトークでお願いします。強い痛み、胸の痛み、息苦しさ、手足のしびれや力が入らないなど、急な症状があるときは、すぐに医療機関にかかるか、119番に連絡してください。</p>
+  <h4>3. 表示される内容について</h4>
+  <ul><li>天気・気圧などは、外部の天気情報サービス（Open-Meteo）からの情報で、正確さは保証できません。</li>
+    <li>体重・血圧のグラフや目安の線は、記録を見やすくするためのもので、病気かどうかを判断するものではありません。血圧が気になるときは、かかりつけ医にご相談ください。</li></ul>
+  <h4>4. してはいけないこと</h4>
+  <p>ほかの方の連携コードを使うこと、ほかの方になりすますこと、マイページの仕組みをこわしたり、じゃましたりすること。</p>
+  <h4>5. 連携をやめるとき</h4>
+  <p>「これまで」の画面から、いつでも連携をやめられます。院が必要と判断したときは、院から連携を止めることがあります。</p>
+  <h4>6. 変更・休止</h4>
+  <p>内容を変えたり、点検などのため一時休んだり、終了したりすることがあります。大切な変更は、マイページでお知らせします。</p>
+  <h4>7. 責任について</h4>
+  <p>院の故意または重い過失による場合を除き、マイページが使えなかったことなどで生じた損害について、院は責任を負いません。</p>
+  <h4>8. この文書の変更</h4>
+  <p>個人情報の取り扱いと利用規約を変えるときは、マイページでお知らせし、あらためて同意をお願いします。</p></div>`;
+}
+function viewTerms(back) {
+  shell(`<section class="card">${termsHtml()}</section><button class="btn ghost" id="back">もどる</button>`);
+  $('#back').onclick = back; scrollTo(0, 0);
+}
+function viewReconsent() {
+  shell(`<section class="card"><h2>ご確認のお願い</h2><p style="margin:0">マイページで体重・血圧・セルフケアも記録できるようになり、あわせて「個人情報の取り扱い・利用規約」を定めました。お読みいただき、同意をお願いします。</p></section>
+    <section class="card">${termsHtml()}</section>
+    <section class="card"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="agree" style="width:22px;height:22px;flex:none">個人情報の取り扱い・利用規約に同意します</label>
+      <p class="err" id="err"></p><button class="btn" id="go">同意して使う</button>
+      <p class="muted" style="margin:8px 0 0">同意しない場合は、院にお知らせください。連携をやめる手続きをします。</p></section>`, 'home');
+  $('#go').onclick = async () => {
+    if (!$('#agree').checked) return $('#err').textContent = '同意のチェックをお願いします';
+    $('#go').disabled = true;
+    try { await api('agreeTerms', { agree: true, terms: TERMS_V }); ME.terms = true; toast('ありがとうございます'); viewHome(); }
     catch (e) { $('#err').textContent = e.message; $('#go').disabled = false; }
   };
 }
@@ -244,7 +342,7 @@ function viewLink() {
 /* ---------- ホーム ---------- */
 async function viewHome() {
   shell('<p class="muted">読み込んでいます…</p>', 'home');
-  let h, w; try { [h, w] = await Promise.all([api('home'), weather()]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  let h, w, sf; try { [h, w, sf] = await Promise.all([api('home'), weather(), api('self').catch(() => null)]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
   const n = h.next;
   shell(`${wxCard(w)}<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>次回のご来院</h2>
       ${n && !n.none ? `<div class="next"><div class="d"><small>${+n.date.slice(5, 7)}月</small><b>${+n.date.slice(8)}</b></div>
@@ -257,9 +355,31 @@ async function viewHome() {
       <button data-rec="痛み"><span class="ico">${face(h.lastPain ? h.lastPain.pain : 2)}</span>痛みを記録</button>
       <button data-rec="体調"><span class="ico">${ic('cold', '#3BA39C')}</span>体調のできごと</button>
       <button data-rec="伝えたいこと"><span class="ico">${ic('talk', '#8E7CC3')}</span>伝えたいこと</button></div></section>
+    ${sf ? selfSummary(sf) : ''}
     <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>`, 'home');
   $$('[data-rec]').forEach(b => b.onclick = () => viewRec(b.dataset.rec));
+  $$('[data-go]').forEach(b => b.onclick = () => viewRec(b.dataset.go));
   $('#talk').onclick = () => { if (MOCK) return toast('（見本ではトークに移りません）'); if (liff.isInClient()) liff.closeWindow(); else location.href = 'https://line.me/R/ti/p/@xat.0000194707.mc1'; };
+}
+const md = s => s.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+function selfSummary(sf) {
+  const w = sf.weight[sf.weight.length - 1], b = sf.bp[sf.bp.length - 1];
+  const days = new Set(sf.train.filter(x => x.date >= daysAgo(6)).map(x => x.date)).size;
+  return `<section class="card"><h2><span class="dot" style="background:#E0A030"></span>からだの記録</h2><div class="selfsum">
+    <button data-go="体重"><small>体重</small>${w ? `<b>${(+w.kg).toFixed(1)}</b><em>kg・${md(w.date)}</em>` : '<span class="add">＋記録する</span>'}</button>
+    <button data-go="血圧"><small>血圧</small>${b ? `<b>${b.sys}/${b.dia}</b><em>${md(b.date)} ${esc(b.slot === 'その他' ? '' : b.slot)}</em>` : '<span class="add">＋記録する</span>'}</button>
+    <button data-go="セルフケア"><small>セルフケア</small>${sf.train.length ? `<b>${days}<em>日</em></b><em>この7日間</em>` : '<span class="add">＋記録する</span>'}</button></div>
+    ${bpNote(sf.bp)}</section>`;
+}
+// 血圧の一言。判断はせず、相談をすすめるだけ
+function bpNote(bp) {
+  if (!bp || !bp.length) return '';
+  const last = bp[bp.length - 1];
+  if (last.sys >= 180 || last.dia >= 110) return '<div class="note red">いちばん新しい血圧が、とても高い値です。少し休んで測り直しても高いときや、頭痛・胸の痛み・しびれなどがあるときは、すぐに医療機関にご相談ください。</div>';
+  const r = bp.slice(-5), hi = r.filter(x => x.sys >= 135 || x.dia >= 85).length;
+  if (r.length >= 3 && hi >= 3) return '<div class="note">血圧が高めの日が続いています（家庭で測った血圧の目安は135/85）。続くようなら、かかりつけ医にご相談ください。</div>';
+  return '';
 }
 function item(x) {
   return `<div class="item"><div class="k">${esc(x.date.slice(5).replace('-', '/'))}</div>${x.kind === '痛み' && x.pain != null ? face(x.pain, 'fc') : ''}<div style="flex:1">
@@ -270,12 +390,14 @@ function item(x) {
 /* ---------- 記録する ---------- */
 function viewRec(kind = '痛み') {
   const f = { kind, pain: null, areas: [], events: [], sleep: '', meal: '' };
-  const tabs = ['痛み', '体調', '伝えたいこと'];
+  const tabs = ['痛み', '体調', '伝えたいこと', '体重', '血圧', 'セルフケア'];
   shell(`<section class="card">
-      <div class="tabs3" role="tablist">${tabs.map((t, i) => `<button data-k="${t}" class="k${i} ${t === kind ? 'on' : ''}">${t === '体調' ? '体調' : t === '伝えたいこと' ? '伝えたいこと' : '痛み'}</button>`).join('')}</div>
+      <div class="tabs3" role="tablist">${tabs.map((t, i) => `<button data-k="${t}" class="k${i} ${t === kind ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div id="form"></div></section>`, 'rec');
   $$('[data-k]').forEach(b => b.onclick = () => viewRec(b.dataset.k));
   const F = $('#form');
+  if (kind === 'セルフケア') return recTrain(F, today());
+  const hr = new Date().getHours();
   const chips = (id, list, multi) => `<div class="chips" id="${id}">${list.map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   if (kind === '痛み') F.innerHTML = `
       <span class="lbl">いまの痛みに近い顔を選んでください</span>
@@ -289,6 +411,14 @@ function viewRec(kind = '痛み') {
       <label class="lbl" for="tx">くわしく（なくてもOK）</label><textarea id="tx" placeholder="例：整形外科で膝のレントゲンを撮った。骨は異常なしと言われた"></textarea>
       <span class="lbl">睡眠（書きたいときだけ）</span>${chips('sl', SLEEP)}
       <span class="lbl">食事（書きたいときだけ）</span>${chips('me', MEAL)}`;
+  else if (kind === '体重') F.innerHTML = `<label class="lbl" for="kg">体重</label>
+      <div style="display:flex;align-items:center;gap:8px"><input id="kg" inputmode="decimal" placeholder="例：54.3" style="max-width:160px;font-size:22px;font-weight:700;text-align:center"><span class="unit">kg</span></div>
+      <p class="muted" style="margin:6px 0 0">毎日同じころ（朝、トイレのあと・食事の前など）に測ると、変化がわかりやすくなります。同じ日に2回入れると、あとの数字に置きかわります。</p>`;
+  else if (kind === '血圧') F.innerHTML = `<span class="lbl">いつ測りましたか</span>${chips('sl', ['朝', '夜', 'その他'])}
+      <div class="bp3" style="margin-top:14px"><div><label for="sys">上（最高）</label><input id="sys" inputmode="numeric" placeholder="128" style="font-size:20px;font-weight:700;text-align:center"></div>
+        <div><label for="dia">下（最低）</label><input id="dia" inputmode="numeric" placeholder="82" style="font-size:20px;font-weight:700;text-align:center"></div>
+        <div><label for="pl">脈拍<span class="muted" style="font-weight:400">（任意）</span></label><input id="pl" inputmode="numeric" placeholder="68" style="font-size:20px;font-weight:700;text-align:center"></div></div>
+      <p class="muted" style="margin:8px 0 0">測るときの目安：朝は起きて1時間以内（トイレのあと・朝食や薬の前）、夜は寝る前に。椅子にすわって1〜2分休んでから測りましょう。</p>`;
   else F.innerHTML = `<label class="lbl" for="tx">次に来たとき、先生に伝えたいこと</label>
       <textarea id="tx" style="min-height:160px" placeholder="例：先週から右肩も気になっています。ゴルフを再開してもいいか聞きたい"></textarea>
       <p class="muted" style="margin:6px 0 0">急ぎのご相談は、LINEのトークか電話（0595-44-6776）でお願いします。</p>`;
@@ -298,14 +428,45 @@ function viewRec(kind = '痛み') {
   $$('#sc button, #fc button').forEach(b => b.onclick = () => setPain(+b.dataset.n));
   const multi = (id, key) => $$(`#${id} button`).forEach(b => b.onclick = () => { b.classList.toggle('on'); f[key] = $$(`#${id} button.on`).map(x => x.dataset.v); });
   const single = (id, key) => $$(`#${id} button`).forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); $$(`#${id} button`).forEach(x => x.classList.remove('on')); b.classList.toggle('on', on); f[key] = on ? b.dataset.v : ''; });
-  multi('ar', 'areas'); multi('ev', 'events'); single('sl', 'sleep'); single('me', 'meal');
+  multi('ar', 'areas'); multi('ev', 'events'); single('me', 'meal');
+  if (kind === '血圧') { single('sl', 'slot'); const d = hr < 12 ? '朝' : hr >= 18 ? '夜' : 'その他'; f.slot = d; $(`#sl [data-v="${d}"]`).classList.add('on'); }
+  else single('sl', 'sleep');
   $('#save').onclick = async () => {
     $('#err').textContent = '';
     if (kind === '痛み' && f.pain == null) return $('#err').textContent = '痛みの点数を選んでください';
+    const zen = id => $(id).value.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim();
+    if (kind === '体重' && !zen('#kg')) return $('#err').textContent = '体重を入れてください';
+    if (kind === '血圧' && (!zen('#sys') || !zen('#dia'))) return $('#err').textContent = '上と下の血圧を入れてください';
     $('#save').disabled = true;
-    try { await api('addLog', { ...f, text: $('#tx').value, date: $('#dt').value }); toast('記録しました'); viewHome(); }
+    try {
+      if (kind === '体重') { await api('addSelf', { kind, kg: zen('#kg'), date: $('#dt').value }); toast('記録しました'); return viewHist(); }
+      if (kind === '血圧') { await api('addSelf', { kind, slot: f.slot || 'その他', sys: zen('#sys'), dia: zen('#dia'), pulse: zen('#pl'), date: $('#dt').value }); toast('記録しました'); return viewHist(); }
+      await api('addLog', { ...f, text: $('#tx').value, date: $('#dt').value }); toast('記録しました'); viewHome(); }
     catch (e) { $('#err').textContent = e.message; $('#save').disabled = false; }
   };
+}
+
+// セルフケア：お渡ししたカードから、その日にやったものをタップ
+async function recTrain(F, date) {
+  F.innerHTML = '<p class="muted">読み込んでいます…</p>';
+  let cs, sf; try { [cs, sf] = await Promise.all([api('cards'), api('self')]); } catch (e) { F.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const done = {}; sf.train.filter(x => x.date === date).forEach(x => done[x.code] = x.id);
+  F.innerHTML = `<label class="lbl" for="dt">日付</label><input type="date" id="dt" value="${date}" max="${today()}">
+    <p class="muted" style="margin:8px 0 4px">${date === today() ? '今日' : jdate(date)}やったセルフケアを押してください。もう一度押すと取り消せます。</p>
+    ${cs.length ? `<div>${cs.map(c => `<div class="trn"><span class="n"><b>${esc(c.title)}</b>${c.dose ? `<small>${esc(c.dose)}</small>` : ''}</span>
+      <button data-c="${esc(c.code)}" class="${done[c.code] ? 'on' : ''}">${done[c.code] ? '✓ やった' : 'やった'}</button></div>`).join('')}</div>`
+      : '<p class="muted">まだお渡ししたカードがありません。院でお渡ししたカードが、ここに並びます。</p>'}
+    <p class="muted" style="margin:10px 0 0">続けた日は「これまで」のカレンダーに印がつきます。</p>`;
+  $('#dt').onchange = () => recTrain(F, $('#dt').value || today());
+  $$('.trn button').forEach(b => b.onclick = async () => {
+    const code = b.dataset.c; b.disabled = true;
+    try {
+      if (done[code]) { await api('delSelf', { id: done[code] }); delete done[code]; }
+      else { const r = await api('addSelf', { kind: '運動', code, date }); done[code] = r.id; toast('記録しました。いいですね！'); }
+      b.classList.toggle('on', !!done[code]); b.textContent = done[code] ? '✓ やった' : 'やった';
+    } catch (e) { toast(e.message); }
+    b.disabled = false;
+  });
 }
 
 /* ---------- カード・検査結果 ---------- */
@@ -319,8 +480,18 @@ async function viewCards() {
     <div class="cardlist">${ds.length ? ds.map((d, i) => `<button data-d="${i}">${ic('doc', '#2F4F6F')}<span class="n">${esc(d.kind)}<small>${esc(d.date.replace(/-/g, '/'))} の測定</small></span>›</button>`).join('') : '<p class="muted">まだ結果はありません。</p>'}</div></section>`, 'cards');
   $$('[data-i]').forEach(b => b.onclick = async () => {
     const c = cs[+b.dataset.i];
-    shell(`<section class="card viewer"><h2>${esc(c.title)}</h2>${c.dose ? `<p style="margin:0 0 6px"><span class="dose">${esc(c.dose)}</span></p>` : ''}${c.how ? `<p style="margin:0 0 10px">${esc(c.how)}</p>` : ''}<p class="muted" id="ld">読み込んでいます…</p></section><button class="btn ghost" id="back">一覧にもどる</button>`, 'cards');
+    shell(`<section class="card viewer"><h2>${esc(c.title)}</h2>${c.dose ? `<p style="margin:0 0 6px"><span class="dose">${esc(c.dose)}</span></p>` : ''}${c.how ? `<p style="margin:0 0 10px">${esc(c.how)}</p>` : ''}<p class="muted" id="ld">読み込んでいます…</p>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="donebtn" id="done" disabled>今日やった</button><span class="muted" id="dmsg"></span></div></section><button class="btn ghost" id="back">一覧にもどる</button>`, 'cards');
     $('#back').onclick = viewCards;
+    let did = null;
+    api('self').then(sf => { const x = sf.train.find(t => t.date === today() && t.code === c.code); did = x ? x.id : null;
+      $('#done').disabled = false; $('#done').classList.toggle('on', !!did); $('#done').textContent = did ? '✓ 今日やった' : '今日やった'; }).catch(() => $('#done').classList.add('hidden'));
+    $('#done').onclick = async () => {
+      $('#done').disabled = true;
+      try { if (did) { await api('delSelf', { id: did }); did = null; } else { did = (await api('addSelf', { kind: '運動', code: c.code, date: today() })).id; toast('記録しました。いいですね！'); } }
+      catch (e) { toast(e.message); }
+      $('#done').disabled = false; $('#done').classList.toggle('on', !!did); $('#done').textContent = did ? '✓ 今日やった' : '今日やった';
+    };
     try { const im = await api('cardImg', { code: c.code }); $('#ld').outerHTML = `<img src="data:${im.mime};base64,${im.data}" alt="${esc(c.title)}のカード">`; }
     catch (e) { $('#ld').textContent = e.message; }
   });
@@ -390,7 +561,7 @@ async function showPdf(b64, box) {
 /* ---------- これまで ---------- */
 async function viewHist() {
   shell('<p class="muted">読み込んでいます…</p>', 'hist');
-  let ls; try { ls = await api('logs'); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  let ls, sf, ms; try { [ls, sf, ms] = await Promise.all([api('logs'), api('self').catch(() => null), api('measures').catch(() => null)]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
   const pains = ls.filter(x => x.kind === '痛み').slice(0, 20).reverse();
   let graph = '';
   if (pains.length >= 2) {
@@ -401,13 +572,67 @@ async function viewHist() {
       ${pains.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.pain)}" r="5" fill="${faceColor(p.pain)}" stroke="#fff" stroke-width="1.5"/>`).join('')}
       <text x="16" y="${H - 2}" font-size="10" fill="#5E5852">${pains[0].date.slice(5).replace('-', '/')}</text><text x="${W - 16}" y="${H - 2}" font-size="10" fill="#5E5852" text-anchor="end">${pains[pains.length - 1].date.slice(5).replace('-', '/')}</text></svg>`;
   }
-  shell(`${graph ? `<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>痛みの移り変わり</h2>${graph}</section>` : ''}
+  shell(`${sf ? weightCard(sf.weight, ms && ms.body) + bpCard(sf.bp) + trainCard(sf.train) : ''}
+    ${graph ? `<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>痛みの移り変わり</h2>${graph}</section>` : ''}
     <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>これまでの記録</h2>${ls.length ? ls.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>'}</section>
+    <button class="btn ghost" id="terms" style="font-size:14px">個人情報の取り扱い・利用規約</button>
     <button class="btn ghost" id="unlink" style="font-size:14px">院との連携をやめる</button>`, 'hist');
+  $('#terms').onclick = () => viewTerms(viewHist);
+  $$('[data-go]').forEach(b => b.onclick = () => viewRec(b.dataset.go));
   $('#unlink').onclick = async () => {
     if (!confirm('連携をやめると、この画面から記録を書いたり見たりできなくなります。よろしいですか？')) return;
     await api('unlink'); ME = { linked: false }; toast('連携をやめました'); viewLink();
   };
+}
+
+// 日付を横軸にした折れ線（家庭の記録）と、院での測定の点
+function lineSvg(series, opt) {
+  const all = series.flatMap(s => s.pts); if (!all.length) return '';
+  const W = 320, H = 150, L = 30, R = 10, T = 10, B = 22;
+  const t = d => new Date(d + 'T00:00:00').getTime(), ts = all.map(p => t(p.date));
+  let t0 = Math.min(...ts), t1 = Math.max(...ts); if (t1 - t0 < 6 * 864e5) t0 = t1 - 6 * 864e5;
+  const vs = all.map(p => p.v).concat(opt.lines || []); let lo = Math.min(...vs), hi = Math.max(...vs); const pad = Math.max((hi - lo) * .15, opt.minPad || 1); lo -= pad; hi += pad;
+  const x = d => L + (t(d) - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = [lo + pad, (lo + hi) / 2, hi - pad].map(v => Math.round(v * 10) / 10);
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label)}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#EFE8DE"/><text x="${L - 4}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6B635B">${v}</text>`).join('')}
+    ${(opt.lines || []).map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#C2552D" stroke-dasharray="5 4" opacity=".55"/><text x="${W - R}" y="${y(v) - 3}" font-size="10" text-anchor="end" fill="#C2552D">${v}</text>`).join('')}
+    ${series.map(s => (s.line !== false && s.pts.length > 1 ? `<polyline fill="none" stroke="${s.c}" stroke-width="2.5" points="${s.pts.map(p => x(p.date).toFixed(1) + ',' + y(p.v).toFixed(1)).join(' ')}"/>` : '')
+      + s.pts.map(p => s.sq ? `<rect x="${x(p.date) - 5}" y="${y(p.v) - 5}" width="10" height="10" rx="2" fill="${s.c}" stroke="#fff" stroke-width="1.5"/>` : `<circle cx="${x(p.date)}" cy="${y(p.v)}" r="${s.pts.length > 30 ? 2.5 : 4}" fill="${s.c}" stroke="#fff" stroke-width="1.2"/>`).join('')).join('')}
+    <text x="${L}" y="${H - 4}" font-size="10" fill="#6B635B">${md(new Date(t0 + 9 * 36e5).toISOString().slice(0, 10))}</text><text x="${W - R}" y="${H - 4}" font-size="10" text-anchor="end" fill="#6B635B">${md(new Date(t1 + 9 * 36e5).toISOString().slice(0, 10))}</text></svg>`;
+}
+function weightCard(ws, body) {
+  const clinic = (body || []).filter(b => b.values && b.values.weight != null).map(b => ({ date: b.date, v: b.values.weight }));
+  const from = daysAgo(120), home = ws.filter(x => x.date >= from).map(x => ({ date: x.date, v: x.kg }));
+  const cl = clinic.filter(x => x.date >= (home[0] ? home[0].date : daysAgo(365)));
+  const head = `<section class="card"><h2><span class="dot" style="background:#E0A030"></span>体重</h2>`;
+  if (!home.length) return head + `<p class="muted" style="margin:0">まだ記録がありません。</p><button class="btn ghost" data-go="体重">体重を記録する</button></section>`;
+  const last = home[home.length - 1], first = home[0], d = Math.round((last.v - first.v) * 10) / 10;
+  return head + `<p style="margin:0 0 4px"><b style="font-size:22px">${(+last.v).toFixed(1)}</b> kg <span class="muted">（${md(last.date)}）</span>${home.length > 1 ? `<span class="muted">　${md(first.date)}から ${d > 0 ? '+' : ''}${d} kg</span>` : ''}</p>
+    ${lineSvg([{ pts: home, c: '#E0A030' }, { pts: cl, c: '#2E7D8C', sq: true, line: false }], { label: '体重の移り変わり', minPad: 1 })}
+    <div class="legend"><span><i style="background:#E0A030"></i>おうちで測った体重</span>${cl.length ? '<span><i style="background:#2E7D8C;height:8px;width:8px"></i>院で測った体重</span>' : ''}</div></section>`;
+}
+function bpCard(bp) {
+  const head = `<section class="card"><h2><span class="dot" style="background:#E07A5F"></span>血圧</h2>`;
+  if (!bp.length) return head + `<p class="muted" style="margin:0">まだ記録がありません。</p><button class="btn ghost" data-go="血圧">血圧を記録する</button></section>`;
+  const r = bp.filter(x => x.date >= daysAgo(60)), last = bp[bp.length - 1];
+  return head + `<p style="margin:0 0 4px"><b style="font-size:22px">${last.sys}/${last.dia}</b> <span class="muted">${last.pulse ? `脈拍 ${last.pulse}　` : ''}（${md(last.date)} ${esc(last.slot === 'その他' ? '' : last.slot)}）</span></p>
+    ${r.length ? lineSvg([{ pts: r.map(x => ({ date: x.date, v: x.sys })), c: '#D9534F' }, { pts: r.map(x => ({ date: x.date, v: x.dia })), c: '#2E6FB0' }], { label: '血圧の移り変わり', lines: [135, 85], minPad: 5 }) : ''}
+    <div class="legend"><span><i style="background:#D9534F"></i>上（最高）</span><span><i style="background:#2E6FB0"></i>下（最低）</span><span><i style="background:#C2552D;opacity:.55"></i>家庭で測る血圧の目安 135/85</span></div>
+    ${bpNote(bp)}</section>`;
+}
+function trainCard(tr) {
+  const days = new Set(tr.map(x => x.date)), t = today(), d0 = new Date(t + 'T00:00:00');
+  const mon = new Date(d0); mon.setDate(d0.getDate() - ((d0.getDay() + 6) % 7) - 21);   // 3週前の月曜から4週間
+  const cells = [...Array(28)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const s = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    return s > t ? '<div class="fu"></div>' : `<div class="${days.has(s) ? 'on' : ''} ${s === t ? 'td' : ''}">${d.getDate()}</div>`; }).join('');
+  const n7 = new Set(tr.filter(x => x.date >= daysAgo(6)).map(x => x.date)).size;
+  const cnt = {}; tr.filter(x => x.date >= daysAgo(29)).forEach(x => cnt[x.title] = (cnt[x.title] || 0) + 1);
+  return `<section class="card"><h2><span class="dot" style="background:var(--c2)"></span>セルフケアのカレンダー</h2>
+    <p style="margin:0 0 8px">${tr.length ? `この7日間で <b style="font-size:20px">${n7}</b> 日できました${n7 >= 4 ? '。いい調子です！' : n7 >= 1 ? '。この調子で続けましょう' : ''}` : '<span class="muted">セルフケアをした日に、印がつきます。</span>'}</p>
+    <div class="cal">${'月火水木金土日'.split('').map(w => `<span>${w}</span>`).join('')}${cells}</div>
+    ${Object.keys(cnt).length ? `<div class="muted" style="margin-top:8px">この30日：${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}回`).join('、')}</div>` : ''}
+    <button class="btn ghost" data-go="セルフケア" style="margin-top:10px">セルフケアを記録する</button></section>`;
 }
 
 /* ---------- はじまり ---------- */
@@ -420,7 +645,7 @@ async function viewHist() {
     }
     PRE_CODE = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
     ME = await api('me');
-    ME.linked ? viewHome() : viewLink();
+    !ME.linked ? viewLink() : ME.terms ? viewHome() : viewReconsent();
   } catch (e) { shell(`<section class="card"><p class="err">${esc(e.message || e)}</p><p class="muted">LINEのアプリから開き直してください。</p></section>`); }
 })();
 
@@ -432,9 +657,25 @@ const MOCKDB = { linked: !/[?&]new=1/.test(location.search), logs: [
   { id: 'd', date: '2026-11-18', kind: '痛み', pain: 6, areas: '腰', text: '' },
   { id: 'e', date: '2026-11-14', kind: '伝えたいこと', pain: null, areas: '', text: 'ゴルフを再開してもいいか聞きたい' },
   { id: 'f', date: '2026-11-11', kind: '痛み', pain: 7, areas: '腰', text: '' }] };
+MOCKDB.terms = !/[?&]terms=0/.test(location.search);
+MOCKDB.self = { weight: [], bp: [], train: [] };
+(() => { const tr = ['LUM-TRN-01', 'HIP-STR-02']; const T = { 'LUM-TRN-01': 'ドローイン', 'HIP-STR-02': 'お尻のストレッチ' };
+  for (let i = 40; i >= 0; i--) { const d = daysAgo(i);
+    if (i % 2 === 0) MOCKDB.self.weight.push({ id: 'w' + i, date: d, kg: Math.round((55.2 - (40 - i) * 0.03 + Math.sin(i) * 0.3) * 10) / 10 });
+    if (i % 3 !== 1 && i < 30) MOCKDB.self.bp.push({ id: 'b' + i, date: d, slot: '朝', sys: 128 + (i < 6 ? 12 : 0) + (i % 4) * 2, dia: 80 + (i < 6 ? 7 : 0) + (i % 3), pulse: 68 });
+    if (i < 27 && (i % 3 !== 0)) tr.forEach((c, k) => (k === 0 || i % 2) && MOCKDB.self.train.push({ id: 't' + i + c, date: d, code: c, title: T[c] })); } })();
 async function mockApi(op, b) {
   await new Promise(r => setTimeout(r, 150));
-  if (op === 'me') return { linked: MOCKDB.linked, name: MOCKDB.linked ? '山田 花子' : '' };
+  if (op === 'me') return { linked: MOCKDB.linked, name: MOCKDB.linked ? '山田 花子' : '', terms: MOCKDB.terms };
+  if (op === 'agreeTerms') { MOCKDB.terms = true; return { ok: true }; }
+  if (op === 'self') return JSON.parse(JSON.stringify(MOCKDB.self));
+  if (op === 'delSelf') { for (const k of ['weight', 'bp', 'train']) MOCKDB.self[k] = MOCKDB.self[k].filter(x => x.id !== b.id); return { ok: true }; }
+  if (op === 'addSelf') { const id = 'n' + Math.random().toString(16).slice(2, 8), S = MOCKDB.self, d = b.date || today();
+    if (b.kind === '体重') { S.weight = S.weight.filter(x => x.date !== d); S.weight.push({ id, date: d, kg: +b.kg }); }
+    else if (b.kind === '血圧') { if (+b.sys <= +b.dia) throw new Error('上の血圧は、下の血圧より大きい数字です'); S.bp = S.bp.filter(x => !(x.date === d && x.slot === b.slot)); S.bp.push({ id, date: d, slot: b.slot, sys: +b.sys, dia: +b.dia, pulse: b.pulse ? +b.pulse : null }); }
+    else S.train.push({ id, date: d, code: b.code, title: b.code });
+    for (const k of ['weight', 'bp', 'train']) S[k].sort((x, y) => x.date.localeCompare(y.date)); return { id }; }
+  if (op === 'link' && !b.agree) throw new Error('同意の確認をお願いします');
   if (op === 'link') { if (b.code !== '123456') throw new Error('連携コードが違うか、期限が切れています'); MOCKDB.linked = true; return { linked: true, name: '山田 花子' }; }
   if (op === 'home') return { name: '山田 花子', next: { date: '2026-12-03', start: 600, menu: '鍼灸施術（60分）' }, recent: MOCKDB.logs.slice(0, 3) };
   if (op === 'logs') return MOCKDB.logs;
