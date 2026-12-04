@@ -230,7 +230,40 @@ const jdate = s => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth()
 const hm = m => m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 function toast(t, ms = 2500) { const e = $('#toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms); }
 
-let TOKEN = '', ME = null, TAB = 'home', PRE_CODE = '';
+let TOKEN = '', ME = null, TAB = 'home', PRE_CODE = '', SHELLN = 0, FRESH_UNTIL = 0;
+// 前回の内容をスマホに覚えておき、開いたらすぐ出す（裏で新しい内容に入れ替える）
+const store = {
+  key: k => 'mp1:' + (ME?.name || '') + ':' + k,
+  get(k) { try { return JSON.parse(localStorage.getItem(this.key(k)) || 'null'); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(this.key(k), JSON.stringify(v)); } catch {} },
+  clear() { try { Object.keys(localStorage).filter(k => k.startsWith('mp1:')).forEach(k => localStorage.removeItem(k)); } catch {} try { caches.delete(IMG_CACHE); } catch {} },
+};
+// 古い内容を出して、新しい内容が届いたら（違っていれば）描き直す。途中で別の画面に移ったら描き直さない
+async function freshView(key, loadingTab, fetcher, draw) {
+  const c = store.get(key);
+  if (c) draw(c); else shell('<p class="muted">読み込んでいます…</p>', loadingTab);
+  const mine = SHELLN;
+  let v; try { v = await fetcher(); } catch (e) { if (!c && SHELLN === mine) shell(`<p class="err">${esc(e.message)}</p>`); return null; }
+  if (SHELLN !== mine) return v;
+  if (JSON.stringify(v) !== JSON.stringify(c)) { store.set(key, v); draw(v); }
+  return v;
+}
+// カード画像：一度出したものはスマホに残す
+const IMG_CACHE = 'mp-img-v1';
+const b64blob = (b, m) => { const bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: m }); };
+async function cardImgUrl(code, onlyCache) {
+  const k = '/mp-img/' + encodeURIComponent(code);
+  try { const hit = await (await caches.open(IMG_CACHE)).match(k); if (hit) return URL.createObjectURL(await hit.blob()); } catch {}
+  if (onlyCache) return null;
+  const im = await api('cardImg', { code }); const blob = b64blob(im.data, im.mime);
+  try { await (await caches.open(IMG_CACHE)).put(k, new Response(blob, { headers: { 'Content-Type': im.mime } })); } catch {}
+  return URL.createObjectURL(blob);
+}
+async function prefetchImgs(cs) {   // カードの一覧を開いたら、まだの画像を2枚ずつ裏で取っておく
+  const todo = []; for (const c of cs) if (!(await cardImgUrl(c.code, true))) todo.push(c.code);
+  const run = async () => { while (todo.length) { try { await cardImgUrl(todo.shift()); } catch {} } };
+  run(); run();
+}
 async function api(op, body = {}) {
   if (MOCK) return mockApi(op, body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, op, idToken: TOKEN }) });
@@ -240,7 +273,7 @@ async function api(op, body = {}) {
 }
 
 function shell(inner, tab) {
-  TAB = tab || TAB;
+  TAB = tab || TAB; SHELLN++;
   $('#app').innerHTML = `<header><span class="mark" aria-hidden="true">一</span><div class="t"><b>一鍼灸院 マイページ</b><span>${esc(ME?.name ? ME.name + ' 様' : '')}</span></div></header>
     <main>${inner}</main>
     ${ME?.linked && ME.terms ? `<nav>${[['home', 'ホーム', 'home'], ['rec', '記録する', 'pen'], ['cards', 'カード・結果', 'card'], ['hist', 'これまで', 'list']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</nav>` : ''}`;
@@ -266,7 +299,7 @@ function viewLink() {
     $('#err').textContent = '';
     if (!$('#agree').checked) return $('#err').textContent = '同意のチェックをお願いします';
     $('#go').disabled = true;
-    try { ME = await api('link', { code: $('#code').value, agree: true, terms: TERMS_V }); toast('連携しました'); viewHome(); }
+    try { ME = await api('link', { code: $('#code').value, agree: true, terms: TERMS_V }); toast('連携しました'); FRESH_UNTIL = Date.now() + 90000; viewHome(); }
     catch (e) { $('#err').textContent = e.message; $('#go').disabled = false; }
   };
 }
@@ -341,8 +374,11 @@ function viewReconsent() {
 
 /* ---------- ホーム ---------- */
 async function viewHome() {
-  shell('<p class="muted">読み込んでいます…</p>', 'home');
-  let h, w, sf; try { [h, w, sf] = await Promise.all([api('home'), weather(), api('self').catch(() => null)]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  await freshView('home', 'home', async () => { const [b, w] = await Promise.all([api('homeAll'), weather()]); return { h: b.home, sf: b.self, w }; }, drawHome);
+  // 連携した直後は、院から予約やカードが届くまで、15秒おきに出し直す（1分半まで）
+  if (Date.now() < FRESH_UNTIL && TAB === 'home') { const mine = SHELLN; setTimeout(() => { if (SHELLN === mine) viewHome(); }, 15000); }
+}
+function drawHome({ h, w, sf }) {
   const n = h.next;
   shell(`${wxCard(w)}<section class="card"><h2><span class="dot" style="background:var(--c1)"></span>次回のご来院</h2>
       ${n && !n.none ? `<div class="next"><div class="d"><small>${+n.date.slice(5, 7)}月</small><b>${+n.date.slice(8)}</b></div>
@@ -356,7 +392,8 @@ async function viewHome() {
       <button data-rec="体調"><span class="ico">${ic('cold', '#3BA39C')}</span>体調のできごと</button>
       <button data-rec="伝えたいこと"><span class="ico">${ic('talk', '#8E7CC3')}</span>伝えたいこと</button></div></section>
     ${sf ? selfSummary(sf) : ''}
-    <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>`, 'home');
+    <section class="card"><h2><span class="dot" style="background:var(--c2)"></span>最近の記録</h2>${h.recent.length ? h.recent.map(item).join('') : '<p class="muted" style="margin:0">まだ記録がありません。気になったときに、気軽に書いてください。</p>'}</section>
+    ${Date.now() < FRESH_UNTIL ? '<p class="muted" style="text-align:center;font-size:13px">院から、ご予約やカードを受け取っています…</p>' : ''}`, 'home');
   $$('[data-rec]').forEach(b => b.onclick = () => viewRec(b.dataset.rec));
   $$('[data-go]').forEach(b => b.onclick = () => viewRec(b.dataset.go));
   $('#talk').onclick = () => { if (MOCK) return toast('（見本ではトークに移りません）'); if (liff.isInClient()) liff.closeWindow(); else location.href = 'https://line.me/R/ti/p/@xat.0000194707.mc1'; };
@@ -471,8 +508,11 @@ async function recTrain(F, date) {
 
 /* ---------- カード・検査結果 ---------- */
 async function viewCards() {
-  shell('<p class="muted">読み込んでいます…</p>', 'cards');
-  let cs, ds, ms; try { [cs, ds, ms] = await Promise.all([api('cards'), api('docs'), api('measures').catch(() => ({ posture: [], body: [] }))]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+  const v = await freshView('cards', 'cards', () => api('cardsAll'), drawCards);
+  if (v) prefetchImgs(v.cards);
+}
+function drawCards({ cards: cs, docs: ds, measures: ms }) {
+  ms = ms || { posture: [], body: [] };
   shell(`<section class="card"><h2>おうちでのセルフケア</h2><p class="muted" style="margin:0 0 6px">院でお渡ししたカードです。押すと大きく見られます。</p>
     <div class="cardlist">${cs.length ? cs.map((c, i) => `<button data-i="${i}">${ic('card', '#2F4F6F')}<span class="n">${esc(c.title)}${c.dose ? `<br><span class="dose">${esc(c.dose)}</span>` : ''}<small>${esc(c.date.replace(/-/g, '/'))} にお渡し</small></span>›</button>`).join('') : '<p class="muted">まだカードはありません。</p>'}</div></section>
     ${postureCard(ms.posture)}${bodyCard(ms.body)}
@@ -492,8 +532,8 @@ async function viewCards() {
       catch (e) { toast(e.message); }
       $('#done').disabled = false; $('#done').classList.toggle('on', !!did); $('#done').textContent = did ? '✓ 今日やった' : '今日やった';
     };
-    try { const im = await api('cardImg', { code: c.code }); $('#ld').outerHTML = `<img src="data:${im.mime};base64,${im.data}" alt="${esc(c.title)}のカード">`; }
-    catch (e) { $('#ld').textContent = e.message; }
+    try { const u = await cardImgUrl(c.code); const ld = $('#ld'); if (ld) ld.outerHTML = `<img src="${u}" alt="${esc(c.title)}のカード">`; }
+    catch (e) { const ld = $('#ld'); if (ld) ld.textContent = e.message; }
   });
   $$('[data-d]').forEach(b => b.onclick = async () => {
     const d = ds[+b.dataset.d];
@@ -559,9 +599,8 @@ async function showPdf(b64, box) {
 }
 
 /* ---------- これまで ---------- */
-async function viewHist() {
-  shell('<p class="muted">読み込んでいます…</p>', 'hist');
-  let ls, sf, ms; try { [ls, sf, ms] = await Promise.all([api('logs'), api('self').catch(() => null), api('measures').catch(() => null)]); } catch (e) { return shell(`<p class="err">${esc(e.message)}</p>`); }
+async function viewHist() { await freshView('hist', 'hist', () => api('histAll'), drawHist); }
+function drawHist({ logs: ls, self: sf, measures: ms }) {
   const pains = ls.filter(x => x.kind === '痛み').slice(0, 20).reverse();
   let graph = '';
   if (pains.length >= 2) {
@@ -581,7 +620,7 @@ async function viewHist() {
   $$('[data-go]').forEach(b => b.onclick = () => viewRec(b.dataset.go));
   $('#unlink').onclick = async () => {
     if (!confirm('連携をやめると、この画面から記録を書いたり見たりできなくなります。よろしいですか？')) return;
-    await api('unlink'); ME = { linked: false }; toast('連携をやめました'); viewLink();
+    await api('unlink'); store.clear(); ME = { linked: false }; toast('連携をやめました'); viewLink();
   };
 }
 
@@ -679,6 +718,9 @@ async function mockApi(op, b) {
   if (op === 'link') { if (b.code !== '123456') throw new Error('連携コードが違うか、期限が切れています'); MOCKDB.linked = true; return { linked: true, name: '山田 花子' }; }
   if (op === 'home') return { name: '山田 花子', next: { date: '2026-12-03', start: 600, menu: '鍼灸施術（60分）' }, recent: MOCKDB.logs.slice(0, 3) };
   if (op === 'logs') return MOCKDB.logs;
+  if (op === 'homeAll') return { home: await mockApi('home'), self: await mockApi('self') };
+  if (op === 'cardsAll') return { cards: await mockApi('cards'), docs: await mockApi('docs'), measures: await mockApi('measures') };
+  if (op === 'histAll') return { logs: await mockApi('logs'), self: await mockApi('self'), measures: await mockApi('measures') };
   if (op === 'addLog') { MOCKDB.logs.unshift({ id: 'x', date: b.date, kind: b.kind, pain: b.pain, areas: (b.areas || []).join('・'), text: [(b.events || []).join('・'), b.text].filter(Boolean).join('　'), sleep: b.sleep, meal: b.meal }); return { id: 'x' }; }
   if (op === 'cards') return [{ code: 'LUM-TRN-01', title: 'ドローイン', date: '2026-11-18', dose: '10秒×10回', how: 'お腹をへこませたまま呼吸を続ける' }, { code: 'HIP-STR-02', title: 'お尻のストレッチ', date: '2026-11-18', dose: '左右 各30秒×2' }, { code: 'THO-MOB-01', title: '胸を開くストレッチ', date: '2026-11-04' }];
   if (op === 'docs') return [{ id: 'd1', kind: '姿勢測定', date: '2026-11-20' }, { id: 'd2', kind: 'コンディショニングドック', date: '2026-10-02' }];
